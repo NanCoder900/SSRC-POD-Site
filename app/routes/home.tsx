@@ -1,12 +1,9 @@
-import { useLoaderData } from "react-router";
 import type { Route } from "./+types/home";
-import { prisma } from "~/lib/db.server";
+import Banner from "~/components/Banner";
+import Categories from "~/components/Categories";
+import HowItWorks from "~/components/HowItWorks";
+import NavBar from "~/components/NavBar";
 
-export async function loader() {
-  return {
-    products: await prisma.product.findMany(),
-  };
-}
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -16,17 +13,12 @@ export function meta({ }: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const { products } = useLoaderData<typeof loader>();
   return (
-    <div>
-      <h1>Products</h1>
-
-      {products.map((product) => (
-        <div key={product.id}>
-          <h2>{product.name}</h2>
-          <p>₹{product.price}</p>
-        </div>
-      ))}
-    </div>
-  );
+    <header>
+      <NavBar />
+      <Banner />
+      <Categories />
+      <HowItWorks />
+    </header>
+  )
 }
