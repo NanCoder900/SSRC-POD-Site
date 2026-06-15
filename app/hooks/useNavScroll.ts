@@ -2,26 +2,34 @@ import { useState, useEffect } from "react";
 
 export function useNavScroll() {
   const [visible, setVisible] = useState(true);
-  const [lastY, setLastY] = useState(0);
 
   useEffect(() => {
+    let lastY = window.scrollY;
+
     const handleScroll = () => {
       const currentY = window.scrollY;
 
-      if (currentY < 10) {
+      // Hero section visible
+      if (currentY < window.innerHeight) {
         setVisible(true);
-      } else if (currentY < lastY) {
-        setVisible(true);
-      } else if (currentY > lastY) {
-        setVisible(false);
+        lastY = currentY;
+        return;
       }
 
-      setLastY(currentY);
+      const delta = currentY - lastY;
+
+      if (Math.abs(delta) < 10) return;
+
+      setVisible(delta < 0);
+
+      lastY = currentY;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastY]);
+
+    return () =>
+      window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return visible;
 }

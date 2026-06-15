@@ -1,0 +1,153 @@
+.banner {
+	position: relative;
+	min-height: 100dvh;
+	width: 100%;
+
+	padding-top: 60px;
+	padding-left: 24px;
+	padding-right: 24px;
+
+	background: #1A1A1A;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+
+	text-align: center;
+
+	color: #F5EDD8;
+	overflow: hidden;
+}
+
+.bengali-text {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	opacity: .3;
+	/* transform: scale(50); */
+	font-weight: bolder;
+	z-index: 1;
+}
+
+.banner-text {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+
+	text-align: center;
+}
+
+.banner-badge {
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+
+	/* color: rgba(255, 255, 255, 0.5); */
+
+	margin-bottom: 2rem;
+
+	padding: 0.5rem 1rem;
+
+	border: 2px solid rgba(255, 255, 255, 0.15);
+	border-radius: 999px;
+
+	display: inline-block;
+}
+
+.banner-title {
+	font-size: 5rem !important;
+	font-weight: 800;
+	line-height: 1.15;
+
+	/* color: white; */
+
+	max-width: 48rem;
+	margin-bottom: 1rem;
+}
+
+.banner-description {
+	max-width: 28rem;
+
+	/* font-size: 0.875rem; */
+	line-height: 1.7;
+
+	/* color: rgba(255, 255, 255, 0.55); */
+
+	margin-bottom: 2rem;
+}
+
+.banner-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.btn-primary {
+	/* background: white; */
+	/* color: black; */
+
+	background-color: #C8572A;
+	color: #1A1A1A
+;
+
+	border: none;
+	border-radius: 999px;
+
+	padding: 0.75rem 1.5rem;
+
+	font-size: 0.9rem;
+	font-weight: 500;
+
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+	z-index: 2;
+
+}
+
+.btn-primary:hover {
+	color: #C8572A;
+	background-color: transparent;
+	backdrop-filter: blur(20px);
+	outline: 2px solid;
+}
+
+.btn-secondary {
+	background: transparent;
+	/* color: rgba(255, 255, 255, 0.7); */
+
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 999px;
+
+	padding: 0.75rem 1.5rem;
+
+	font-size: 0.875rem;
+
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+	/* color: white; */
+	border-color: rgba(255, 255, 255, 0.4);
+}
+
+@media (min-width: 768px) {
+	.banner-title {
+		font-size: 3.75rem;
+	}
+
+	.banner-description {
+		font-size: 1rem;
+	}
+}
+
+.roots-txt {
+	color: #8B1A2E;
+}
+
+.pride-txt {
+	color: #E07B39;
+}

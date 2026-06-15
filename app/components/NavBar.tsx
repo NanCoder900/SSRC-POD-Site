@@ -1,44 +1,119 @@
-// NavBar.tsx
+import { useState } from "react"
 import { useNavScroll } from "../hooks/useNavScroll"
+import { Search, User, ShoppingCart } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
+import "../styling/NavBar.css"
 
 export default function NavBar() {
-	const visible = useNavScroll();
+  const visible = useNavScroll();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-	return (
-		<nav className={`
-      fixed top-0 left-0 right-0 z-50 h-15
-      bg-[#0d0d0d]/80 backdrop-blur-md
-      border-b border-white/10
-      transition-transform duration-300
-      ${visible ? "translate-y-0" : "-translate-y-full"}
-    `}>
-			<div className="flex items-center justify-between px-7 h-full">
+  const icons: Record<string, LucideIcon> = {
+    search: Search,
+    cart: ShoppingCart,
+    account: User,
+  }
 
-				<div className="text-white font-semibold text-sm tracking-wide">
-					BanglaPrint
-				</div>
+  return (
+    <>
+      <nav className={`navbar ${visible ? "visible" : "hidden"}`}>
+        <div className="navbar-container">
+          {/* Hamburger — mobile left, hidden on md+ */}
+          <button
+            onClick={() => setMenuOpen(prev => !prev)}
+            className={`hamburger ${menuOpen ? "open" : ""}`}
+          >
+            <span className="hamburger-line line-1" />
+            <span className="hamburger-line line-2" />
+            <span className="hamburger-line line-3" />
+          </button>
 
-				<ul className="hidden md:flex items-center gap-1">
-					{["Shop", "Categories", "About", "Contact Us"].map((link) => (
-						<li key={link}>
-							<a href={`#${link.split(" ")[0]}`} className="text-white/60 hover:text-white text-sm px-4 py-2 rounded-full hover:bg-white/10 transition-colors">
-								{link}
-							</a>
-						</li>
-					))}
-				</ul>
+          {/* Logo — centered on mobile via absolute, normal flow on md+ */}
+          <div className="logo">
+            BanglaPrint
+          </div>
 
-				<ul className="hidden md:flex items-center gap-1">
-					{["search", "cart", "account"].map((icon) => (
-						<li key={icon}>
-							<button className="text-white/60 hover:text-white text-sm px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors capitalize">
-								{icon}
-							</button>
-						</li>
-					))}
-				</ul>
+          {/* Desktop nav links */}
+          <ul className="desktop-nav">
+            {["Shop", "Categories", "About", "Contact Us"].map((link) => (
+              <li key={link}>
+                <a
+                  href={`#${link.split(" ")[0]}`}
+                  className="nav-link"
+                >
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-			</div>
-		</nav>
-	)
+          {/* Desktop icons — FIX 1: render icon components as JSX */}
+          <ul className="desktop-icons">
+            {["search", "cart", "account"].map((key) => {
+              const Icon = icons[key]
+              return (
+                <li key={key}>
+                  <button className="icon-btn" aria-label={key}>
+                    <Icon size={18} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Mobile: Search icon on the right — FIX 3: render icon instead of text */}
+          <button
+            className="mobile-search"
+            aria-label="Search"
+          >
+            <Search size={18} />
+          </button>
+
+        </div>
+
+        {/* Mobile dropdown drawer */}
+        <div className={`
+          mobile-drawer ${menuOpen ? "open" : ""}
+        `}>
+          <ul className="mobile-drawer-content">
+            {["Shop", "Categories", "About", "Contact Us"].map((link) => (
+              <li key={link}>
+                <a
+                  href={`#${link.split(" ")[0]}`}
+                  onClick={() => setMenuOpen(false)}
+                  className="mobile-link"
+                >
+                  {link}
+                </a>
+              </li>
+            ))}
+            <li className="mobile-actions">
+              {/* FIX 1 (mobile): render icon components as JSX */}
+              {["cart", "account"].map((key) => {
+                const Icon = icons[key]
+                return (
+                  <button
+                    key={key}
+                    className="mobile-action-btn"
+                    aria-label={key}
+                  >
+                    <Icon size={18} />
+                    <span>{key}</span>
+                  </button>
+                )
+              })}
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      {/* Backdrop — closes menu on outside tap */}
+      {menuOpen && (
+        <div
+          className="backdrop"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+    </>
+  )
 }
