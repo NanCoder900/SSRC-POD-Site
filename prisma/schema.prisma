@@ -15,9 +15,71 @@ model Product {
 }
 
 model Order {
-  id        String   @id @default(cuid())
-  email     String
-  total     Int
-  status    String
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+
+  email           String
+
+  qikinkOrderId   String?  @unique
+  cashfreeOrderId String?  @unique
+
+  trackingNumber  String?
+  courier         String?
+
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  paidAt          DateTime?
+
+  total           Int
+
+  status          String   @default("pending")
+  paymentMethod   String?
+
+  customerName    String
+  customerPhone   String
+
+  addressLine1    String
+  addressLine2    String?
+
+  city            String
+  state           String
+  countryCode     String
+  pincode         String
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id])
+
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id])
+
+  qikinkSku  String
+  quantity   Int
+
+  price      Int
+
+  designUrl  String?
+
+  createdAt  DateTime @default(now())
+}
+
+
+model Product {
+  id          String      @id @default(cuid())
+
+  name        String
+  price       Int
+
+  qikinkSku   String
+
+  createdAt   DateTime    @default(now())
+
+  orderItems  OrderItem[]
 }
