@@ -32,7 +32,7 @@ const steps: Step[] = [
 
 export default function HowItWorks() {
 	return (
-		<section className="bg-[#0d0d0d] px-6 py-16">
+		<section className="bg-[#0d0d0d] px-6 py-20">
 			<h2
 				className="text-white text-3xl font-bold text-center mb-2"
 				style={{ fontFamily: "Georgia, serif" }}

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavScroll } from "../hooks/useNavScroll"
 import { Search, User, ShoppingCart } from "lucide-react"
+import { Link } from "react-router";
 import type { LucideIcon } from "lucide-react"
 import "../styling/NavBar.css"
 
@@ -34,17 +35,12 @@ export default function NavBar() {
           </div>
 
           {/* Desktop nav links */}
+
           <ul className="desktop-nav">
-            {["Shop", "Categories", "About", "Contact Us"].map((link) => (
-              <li key={link}>
-                <a
-                  href={`#${link.split(" ")[0]}`}
-                  className="nav-link"
-                >
-                  {link}
-                </a>
-              </li>
-            ))}
+            <li><Link to="/shop" className="nav-link">Shop</Link></li>
+            <li><Link to="#categories" className="nav-link">Categories</Link></li>
+            <li><Link to="/about" className="nav-link">About</Link></li>
+            <li><Link to="/contact" className="nav-link">Contact Us</Link></li>
           </ul>
 
           {/* Desktop icons — FIX 1: render icon components as JSX */}

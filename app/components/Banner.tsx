@@ -1,4 +1,3 @@
-import { Scale } from "lucide-react";
 import "../styling/Banner.css";
 import { useEffect, useState } from "react";
 

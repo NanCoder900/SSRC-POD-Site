@@ -3,6 +3,7 @@ import Banner from "~/components/Banner";
 import Categories from "~/components/Categories";
 import HowItWorks from "~/components/HowItWorks";
 import NavBar from "~/components/NavBar";
+import Footer from "~/components/Footer";
 
 
 export function meta({ }: Route.MetaArgs) {
@@ -19,6 +20,7 @@ export default function Home() {
       <Banner />
       <Categories />
       <HowItWorks />
+      <Footer />
     </header>
   )
 }
