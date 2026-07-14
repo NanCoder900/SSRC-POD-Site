@@ -1,35 +1,10 @@
 import "../styling/Banner.css";
-import { useEffect, useState } from "react";
 
 export default function Banner() {
-	const [scrollY, setScrollY] = useState(0);
-
-	useEffect(() => {
-		const handleScroll = () => setScrollY(window.scrollY);
-
-		window.addEventListener("scroll", handleScroll, {
-			passive: true,
-		});
-
-		return () => window.removeEventListener("scroll", handleScroll);
-	}, []);
 	return (
 		<main className="banner">
-			<div
-				className="bengali-text"
-				style={{
-					// transform: `translate(calc(-50% + ${scrollY * 0.25}px), -50%)`
-					transform: `translate(-50%, -50%) scale(${100 + scrollY * 0.1})`
-				}}
-			>
-				{/* বাংলা */}জ্ঞ
-			</div>
-
 
 			<div className="banner-text">
-				<span className="banner-badge">
-					New collection — Puja 2026
-				</span>
 				<h1 className="banner-title">
 					Wear your <span className="roots-txt">roots</span>,<br />
 					wear your <span className="pride-txt">pride</span>.
@@ -45,6 +20,10 @@ export default function Banner() {
 						How it works
 					</button>
 				</div>
+			</div>
+
+			<div className="banner-image">
+				<img src="../../public/images/BannerImg.jpg" alt="" />
 			</div>
 		</main>
 	);

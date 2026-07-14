@@ -5,22 +5,21 @@
   right: 0;
   z-index: 50;
 
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(24px);
+  background: rgba(196, 98, 58, 0.42); /* Terracotta glass, #C4623A */
+  background: #9d6d3c91;
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-
 
   transform-origin: top center;
 
-transition:
-  transform .5s cubic-bezier(.22,1,.36,1),
-  background-color .4s ease,
-  border-color .4s ease,
-  backdrop-filter .4s ease;
+  transition:
+    transform .5s cubic-bezier(.22,1,.36,1),
+    background-color .4s ease,
+    border-color .4s ease,
+    backdrop-filter .4s ease;
 
   will-change: transform, opacity;
-	color: #E8C97A;
-
+  padding-inline: 2rem;
 }
 
 .navbar.visible {
@@ -35,7 +34,6 @@ transition:
   pointer-events: none;
 }
 
-
 .navbar-container {
   display: flex;
   align-items: center;
@@ -45,21 +43,15 @@ transition:
   height: 60px;
 }
 
-/* Logo */
-
 .logo {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
 
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 1.2rem;
   letter-spacing: 0.05em;
-  color: white;
-;
 }
-
-/* Hamburger */
 
 .hamburger {
   display: flex;
@@ -80,13 +72,13 @@ transition:
 }
 
 .hamburger:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .hamburger-line {
   width: 20px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(245, 239, 228, 0.8);
   transition: all 0.3s ease;
 }
 
@@ -113,12 +105,12 @@ transition:
 
 .nav-link,
 .icon-btn {
-  color: rgba(255, 255, 255, 0.6);
   text-decoration: none;
 
   border-radius: 999px;
 
   transition: all 0.2s ease;
+  font-weight: 500;
 }
 
 .nav-link {
@@ -135,8 +127,7 @@ transition:
 
 .nav-link:hover,
 .icon-btn:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Mobile Search */
@@ -146,7 +137,6 @@ transition:
   border: none;
   cursor: pointer;
 
-  color: rgba(255, 255, 255, 0.6);
 
   padding: 6px 12px;
   border-radius: 999px;
@@ -155,8 +145,7 @@ transition:
 }
 
 .mobile-search:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Mobile Drawer */
@@ -175,7 +164,7 @@ transition:
 }
 
 .mobile-drawer-content {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 
   padding: 1rem 1.25rem;
 
@@ -185,17 +174,15 @@ transition:
 }
 
 .mobile-link {
-  color: rgba(255,255,255,0.6);
   text-decoration: none;
   padding: 8px 16px;
   border-radius: 999px;
   transition: all 0.2s ease;
-  display: span;
+  display: block; /* fixed: `display: span` is invalid CSS */
 }
 
 .mobile-link:hover {
-  color: white;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .mobile-actions {
@@ -205,7 +192,7 @@ transition:
   margin-top: 0.5rem;
   padding-top: 0.75rem;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .mobile-action-btn {
@@ -217,7 +204,6 @@ transition:
   border: none;
   cursor: pointer;
 
-  color: rgba(255, 255, 255, 0.6);
 
   padding: 8px 16px;
   border-radius: 999px;
@@ -226,8 +212,7 @@ transition:
 }
 
 .mobile-action-btn:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .mobile-action-btn span {
@@ -261,4 +246,106 @@ transition:
     position: static;
     transform: none;
   }
+}
+
+/* ── cart badge ───────────────────────────────────────────────────── */
+.cart-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: inherit;
+}
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background: #E0A527; /* Turmeric */
+  color: #1B2A4A; /* Indigo Night, for contrast on the light badge */
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  line-height: 1;
+}
+
+/* ── search dropdown ──────────────────────────────────────────────── */
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 96vw);
+  background: #1B2A4A; /* Indigo Night */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  overflow: hidden;
+}
+
+.search-dropdown-input {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 1rem;
+  outline: none;
+}
+.search-dropdown-input::placeholder { color: rgba(245, 239, 228, 0.45); }
+
+.search-suggestions {
+  list-style: none;
+  padding: 0.5rem 0;
+  margin: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1.25rem;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.suggestion-item:hover { background: rgba(255, 255, 255, 0.06); }
+
+.suggestion-img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.suggestion-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.suggestion-type {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #E08A5B; /* lighter Terracotta, for legibility on dark dropdown */
+  font-weight: 600;
+}
+
+.suggestion-price {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #E0A527; /* Turmeric */
+  flex-shrink: 0;
 }

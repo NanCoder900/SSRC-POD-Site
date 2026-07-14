@@ -1,18 +1,53 @@
-import { useState } from "react"
-import { useNavScroll } from "../hooks/useNavScroll"
-import { Search, User, ShoppingCart } from "lucide-react"
-import { Link } from "react-router";
-import type { LucideIcon } from "lucide-react"
-import "../styling/NavBar.css"
+import { useState } from "react";
+import { useNavScroll } from "../hooks/useNavScroll";
+import { Search, User, ShoppingCart } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Link, useFetcher } from "react-router";
+import "../styling/NavBar.css";
 
-export default function NavBar() {
+type Suggestion = {
+  type: "product" | "category";
+  id: string;
+  label: string;
+  href: string;
+  image: string | null;
+  price: number | null;
+  currency: string | null;
+};
+
+const NAV_LINKS = [
+  { label: "Shop",        href: "/shop" },
+  { label: "Collections", href: "/categories" },
+  { label: "About",       href: "/about" },
+  { label: "Contact Us",  href: "/contact" },
+];
+
+const ICONS: Record<string, LucideIcon> = {
+  search: Search,
+  cart: ShoppingCart,
+  account: User,
+};
+
+export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
   const visible = useNavScroll();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const fetcher = useFetcher<{ suggestions: Suggestion[] }>();
 
-  const icons: Record<string, LucideIcon> = {
-    search: Search,
-    cart: ShoppingCart,
-    account: User,
+  const suggestions: Suggestion[] = fetcher.data?.suggestions ?? [];
+
+  function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const q = e.target.value;
+    setQuery(q);
+    if (q.length >= 2) {
+      fetcher.load(`/api/suggestions?q=${encodeURIComponent(q)}`);
+    }
+  }
+
+  function closeSearch() {
+    setShowSearch(false);
+    setQuery("");
   }
 
   return (
@@ -21,7 +56,7 @@ export default function NavBar() {
         <div className="navbar-container">
           {/* Hamburger — mobile left, hidden on md+ */}
           <button
-            onClick={() => setMenuOpen(prev => !prev)}
+            onClick={() => setMenuOpen((prev) => !prev)}
             className={`hamburger ${menuOpen ? "open" : ""}`}
           >
             <span className="hamburger-line line-1" />
@@ -29,87 +64,116 @@ export default function NavBar() {
             <span className="hamburger-line line-3" />
           </button>
 
-          {/* Logo — centered on mobile via absolute, normal flow on md+ */}
-          <div className="logo">
-            BanglaPrint
-          </div>
+          {/* Logo */}
+          <Link to="/" className="logo">ভদ্রলোক</Link>
 
           {/* Desktop nav links */}
-
           <ul className="desktop-nav">
-            <li><Link to="/shop" className="nav-link">Shop</Link></li>
-            <li><Link to="#categories" className="nav-link">Categories</Link></li>
-            <li><Link to="/about" className="nav-link">About</Link></li>
-            <li><Link to="/contact" className="nav-link">Contact Us</Link></li>
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}>
+                <Link to={href} className="nav-link">{label}</Link>
+              </li>
+            ))}
           </ul>
 
-          {/* Desktop icons — FIX 1: render icon components as JSX */}
+          {/* Desktop icons */}
           <ul className="desktop-icons">
-            {["search", "cart", "account"].map((key) => {
-              const Icon = icons[key]
-              return (
-                <li key={key}>
-                  <button className="icon-btn" aria-label={key}>
-                    <Icon size={18} />
-                  </button>
-                </li>
-              )
-            })}
+            <li>
+              <button
+                className="icon-btn"
+                aria-label="search"
+                onClick={() => setShowSearch((v) => !v)}
+              >
+                <ICONS.search size={18} />
+              </button>
+            </li>
+            <li>
+              <Link to="/cart" className="icon-btn cart-icon-btn" aria-label="cart">
+                <ICONS.cart size={18} />
+                {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+              </Link>
+            </li>
+            <li>
+              <button className="icon-btn" aria-label="account">
+                <ICONS.account size={18} />
+              </button>
+            </li>
           </ul>
 
-          {/* Mobile: Search icon on the right — FIX 3: render icon instead of text */}
+          {/* Mobile search trigger */}
           <button
             className="mobile-search"
             aria-label="Search"
+            onClick={() => setShowSearch((v) => !v)}
           >
-            <Search size={18} />
+            <ICONS.search size={18} />
           </button>
-
         </div>
 
-        {/* Mobile dropdown drawer */}
-        <div className={`
-          mobile-drawer ${menuOpen ? "open" : ""}
-        `}>
+        {/* Search dropdown */}
+        {showSearch && (
+          <div className="search-dropdown">
+            <input
+              autoFocus
+              type="text"
+              className="search-dropdown-input"
+              placeholder="Search products…"
+              value={query}
+              onChange={handleSearchChange}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") closeSearch();
+              }}
+            />
+            {suggestions.length > 0 && (
+              <ul className="search-suggestions">
+                {suggestions.map((s) => (
+                  <li key={s.id}>
+                    <Link to={s.href} className="suggestion-item" onClick={closeSearch}>
+                      {s.image && (
+                        <img src={s.image} alt={s.label} className="suggestion-img" />
+                      )}
+                      <span className="suggestion-label">
+                        <span className="suggestion-type">{s.type}</span>
+                        {s.label}
+                      </span>
+                      {s.price != null && (
+                        <span className="suggestion-price">₹{s.price}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* Mobile drawer */}
+        <div className={`mobile-drawer ${menuOpen ? "open" : ""}`}>
           <ul className="mobile-drawer-content">
-            {["Shop", "Categories", "About", "Contact Us"].map((link) => (
-              <li key={link}>
-                <a
-                  href={`#${link.split(" ")[0]}`}
-                  onClick={() => setMenuOpen(false)}
-                  className="mobile-link"
-                >
-                  {link}
-                </a>
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}>
+                <Link to={href} onClick={() => setMenuOpen(false)} className="mobile-link">
+                  {label}
+                </Link>
               </li>
             ))}
             <li className="mobile-actions">
-              {/* FIX 1 (mobile): render icon components as JSX */}
-              {["cart", "account"].map((key) => {
-                const Icon = icons[key]
-                return (
-                  <button
-                    key={key}
-                    className="mobile-action-btn"
-                    aria-label={key}
-                  >
-                    <Icon size={18} />
-                    <span>{key}</span>
-                  </button>
-                )
-              })}
+              <Link to="/cart" className="mobile-action-btn" onClick={() => setMenuOpen(false)}>
+                <ICONS.cart size={18} />
+                <span>Cart{cartCount > 0 ? ` (${cartCount})` : ""}</span>
+              </Link>
+              <button className="mobile-action-btn" aria-label="account">
+                <ICONS.account size={18} />
+                <span>Account</span>
+              </button>
             </li>
           </ul>
         </div>
       </nav>
 
-      {/* Backdrop — closes menu on outside tap */}
-      {menuOpen && (
-        <div
-          className="backdrop"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
+      {/* Backdrops */}
+      {menuOpen && <div className="backdrop" onClick={() => setMenuOpen(false)} />}
+      {showSearch && !menuOpen && <div className="backdrop" onClick={closeSearch} />}
     </>
-  )
+  );
 }

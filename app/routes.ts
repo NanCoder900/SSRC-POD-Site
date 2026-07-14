@@ -1,11 +1,19 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 export default [
-	index("routes/home.tsx"),
-	route("shop", "routes/shop.tsx"),
-	route("product/:slug", "routes/product.tsx"),
-	route("api/cashfree-webhook", "routes/webhooks.cashfree.ts"),
-	route("api/qikink-webhook", "routes/webhooks.qikink.ts"),
+  // Storefront
+  index("routes/home.tsx"),
+  route("shop",               "routes/shop.tsx"),
+  route("categories",         "routes/categories.tsx"),
+  route("product/:slug",      "routes/product.tsx"),
+  route("cart",               "routes/cart.tsx"),
+  route("checkout",           "routes/checkout.tsx"),
+  route("checkout/success",   "routes/checkout.success.tsx"),
 
-
+  // API routes
+  route("api/suggestions",          "routes/api.suggestions.ts"),
+  route("api/telemetry-relay",      "routes/api.telemetry-relay.ts"),
+  route("api/cashfree-webhook",     "routes/webhooks.cashfree.ts"),
+  route("api/qikink-webhook",       "routes/webhooks.qikink.ts"),
 ] satisfies RouteConfig;
+  

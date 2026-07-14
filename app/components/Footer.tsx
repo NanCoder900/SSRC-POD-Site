@@ -53,7 +53,7 @@ export default function Footer() {
 			</div>
 
 			<div className="footer-bottom">
-				© 2026 BanglaPrint . Designed for all Bengalis with ❤️.
+				© 2026 ভদ্রলোক . Designed for all Bengalis with ❤️.
 			</div>
 		</footer>
 	)

@@ -1,0 +1,17 @@
+.vision-cont {
+	width: 100dvw;
+	min-height: 100dvh;
+	padding: 5dvh 4dvw;
+	background: linear-gradient(315deg, white, #C4623A);
+}
+
+.vision-title {
+	font-size: 4rem;
+	margin-bottom: 2rem;
+
+}
+
+.vision-text p {
+	line-height: 1.5;
+	margin-bottom: 2rem;
+}
