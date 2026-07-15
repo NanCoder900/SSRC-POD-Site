@@ -20,4 +20,22 @@ body {
 } */
 
 /* Store-wide styles */
-/* @import "./styling/Store.css"; */
+@import "./styling/Store.css";
+
+/* ── global route-progress bar ──────────────────────────────────────────── */
+.route-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  background: transparent;
+  pointer-events: none;
+}
+.route-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #b8935a, #e0b872);
+  box-shadow: 0 0 8px rgba(184, 147, 90, 0.6);
+  transition: width 0.2s ease-out, opacity 0.25s ease-in;
+}

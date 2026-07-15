@@ -3,9 +3,10 @@
  * Data sourced from VarYar Ecommerce (read-only).
  */
 
-import { useLoaderData, Link, useFetcher } from "react-router";
+import { useLoaderData, Link, useFetcher, useNavigation, useLocation } from "react-router";
 import { data } from "react-router";
 import { useState } from "react";
+import { ShieldCheck, Truck, PackageCheck, RotateCcw, Minus, Plus } from "lucide-react";
 import { VyEssentials } from "@varyar/vy-ecom-core";
 import { getSession, commitSession, getCart, setCart, addToCart } from "~/lib/cart.server";
 import { sendTelemetry, parseUA, resolveSessionId, classifyReferrer } from "~/lib/telemetry.server";
@@ -26,13 +27,26 @@ export function meta({ data: loaderData }: Route.MetaArgs) {
   ];
 }
 
+export function headers(_: Route.HeadersArgs) {
+  return {
+    "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60",
+  };
+}
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { slug } = params;
-  const product = await vy.getProductBySlug(slug);
+
+  // Fetch the product and the (cached) full category list in parallel instead
+  // of awaiting the product first and then making a second sequential
+  // round-trip for its category — this was doubling network latency on
+  // every product page load.
+  await vy.ensureFreshCache();
+  const product = vy.getLocalProducts().find(p => p.slug === slug) ?? null;
+  const categories = vy.getLocalCategories();
   if (!product) throw data(null, { status: 404 });
 
   const category = product.category_id
-    ? await vy.getCategoryById(product.category_id).catch(() => null)
+    ? categories.find((c) => c.id === product.category_id) ?? null
     : null;
 
   // Telemetry
@@ -113,14 +127,55 @@ export async function action({ request, params }: Route.ActionArgs) {
   return data({ ok: false, error: "Unknown intent" }, { status: 400 });
 }
 
+function ProductDetailSkeleton() {
+  return (
+    <main className="product-detail-page" aria-hidden="true">
+      <div className="product-breadcrumbs">
+        <span className="skeleton-line" style={{ width: 220, height: 14 }} />
+      </div>
+      <div className="product-detail-container">
+        <div className="product-gallery">
+          <div className="product-main-image skeleton-block" />
+          <div className="product-thumbnails">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="skeleton-block" style={{ width: 72, height: 72, borderRadius: 8 }} />
+            ))}
+          </div>
+        </div>
+        <div className="product-info">
+          <div className="skeleton-line" style={{ width: 100, height: 14 }} />
+          <div className="skeleton-line" style={{ width: "80%", height: 32 }} />
+          <div className="skeleton-line" style={{ width: 140, height: 28 }} />
+          <div className="skeleton-line" style={{ width: "100%", height: 60 }} />
+          <div className="skeleton-line" style={{ width: "100%", height: 52, borderRadius: 12 }} />
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function ProductPage() {
   const { product, category } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
+  const navigation = useNavigation();
+  const location = useLocation();
+
+  // Only show this page's own skeleton while ITS data is what's actually
+  // loading (e.g. clicking from one product straight to another, or a
+  // fresh cold-start entry into /product/:slug) — not for unrelated
+  // navigations elsewhere in the app.
+  const isRouteLoading =
+    navigation.state === "loading" &&
+    (navigation.location?.pathname ?? location.pathname) === location.pathname;
 
   const isAdding = fetcher.state !== "idle";
   const addedOk = fetcher.data && "ok" in fetcher.data && fetcher.data.ok;
   const addError = fetcher.data && "error" in fetcher.data ? fetcher.data.error : null;
-  const mainImage = product.images[0] ?? "https://placehold.co/600x600";
+
+  const images = product.images.length ? product.images : ["https://placehold.co/600x600"];
+  const [activeImage, setActiveImage] = useState(0);
+  const mainImage = images[Math.min(activeImage, images.length - 1)];
+
   const addons = getProductAddons(product as VyProductWithAddons);
   const sizeOptions = getProductSizeOptions(product as VyProductWithAddons);
   const [selectedSize, setSelectedSize] = useState<string | null>(
@@ -128,26 +183,66 @@ export default function ProductPage() {
   );
   const sizeRequiredButMissing = sizeOptions.length > 0 && !selectedSize;
 
+  const [quantity, setQuantity] = useState(1);
+  const maxQty = Math.max(product.stock || 10, 10);
+  const inStock = product.stock > 0 || product.stock_policy === "allow";
+  const discountPct =
+    product.compare_price && product.compare_price > product.price
+      ? Math.round((1 - product.price / product.compare_price) * 100)
+      : 0;
+
+  if (isRouteLoading) {
+    return (
+      <TelemetryProvider>
+        <NavBar />
+        <ProductDetailSkeleton />
+        <Footer />
+      </TelemetryProvider>
+    );
+  }
+
   return (
     <TelemetryProvider productId={product.id} categoryId={product.category_id ?? undefined}>
       <NavBar />
       <main className="product-detail-page">
+        <nav className="product-breadcrumbs" aria-label="Breadcrumb">
+          <Link to="/shop">Shop</Link>
+          <span aria-hidden="true">/</span>
+          {category ? (
+            <>
+              <Link to={`/shop?category=${category.id}`}>{category.name}</Link>
+              <span aria-hidden="true">/</span>
+            </>
+          ) : null}
+          <span className="product-breadcrumb-current">{product.name}</span>
+        </nav>
+
         <div className="product-detail-container">
           {/* Image gallery */}
           <div className="product-gallery">
             <div className="product-main-image">
+              {discountPct > 0 && <span className="product-image-badge">-{discountPct}%</span>}
               <img src={mainImage} alt={product.name} />
             </div>
-            {product.images.length > 1 && (
+            {images.length > 1 && (
               <div className="product-thumbnails">
-                {product.images.map((img, i) => (
-                  <img key={i} src={img} alt={`${product.name} ${i + 1}`} />
+                {images.map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`product-thumb-btn${i === activeImage ? " selected" : ""}`}
+                    onClick={() => setActiveImage(i)}
+                    aria-label={`View image ${i + 1} of ${product.name}`}
+                    aria-current={i === activeImage}
+                  >
+                    <img src={img} alt="" />
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Info panel */}
+          {/* Info + sticky buy box */}
           <div className="product-info">
             {category && (
               <Link to={`/shop?category=${category.id}`} className="product-category-badge">
@@ -157,25 +252,31 @@ export default function ProductPage() {
 
             <h1 className="product-title">{product.name}</h1>
 
+            {product.sku && <p className="product-sku">SKU: {product.sku}</p>}
+
             <div className="product-pricing">
-              <span className="product-price">₹{product.price}</span>
-              {product.compare_price && product.compare_price > product.price && (
+              <span className="product-price">₹{product.price.toLocaleString("en-IN")}</span>
+              {discountPct > 0 && (
                 <>
-                  <span className="product-compare-price">₹{product.compare_price}</span>
-                  <span className="product-discount-badge">
-                    {Math.round((1 - product.price / product.compare_price) * 100)}% OFF
+                  <span className="product-compare-price">
+                    ₹{product.compare_price!.toLocaleString("en-IN")}
                   </span>
+                  <span className="product-discount-badge">{discountPct}% OFF</span>
                 </>
               )}
             </div>
+            <p className="product-tax-note">Inclusive of all taxes</p>
 
             {product.short_desc && (
               <p className="product-short-desc">{product.short_desc}</p>
             )}
 
             <div className="product-stock">
-              {product.stock > 0 || product.stock_policy === "allow" ? (
-                <span className="in-stock">✓ In Stock{product.stock > 0 && ` (${product.stock} left)`}</span>
+              {inStock ? (
+                <span className="in-stock">
+                  <PackageCheck size={16} strokeWidth={2.5} />
+                  In Stock{product.stock > 0 && ` — ${product.stock} left`}
+                </span>
               ) : (
                 <span className="out-of-stock">Out of Stock</span>
               )}
@@ -191,53 +292,75 @@ export default function ProductPage() {
 
             <AddonSpecList addons={addons} />
 
-            <SizePicker sizes={sizeOptions} selected={selectedSize} onSelect={setSelectedSize} />
+            <div className="buy-box">
+              <SizePicker sizes={sizeOptions} selected={selectedSize} onSelect={setSelectedSize} />
 
-            <fetcher.Form method="post" className="add-to-cart-form">
-              <input type="hidden" name="intent" value="add_to_cart" />
-              <input type="hidden" name="productId" value={product.id} />
-              <input type="hidden" name="name" value={product.name} />
-              <input type="hidden" name="price" value={product.price} />
-              <input type="hidden" name="currency" value={product.currency} />
-              <input type="hidden" name="imageUrl" value={product.images[0] ?? ""} />
-              <input type="hidden" name="sku" value={product.sku ?? ""} />
-              <input type="hidden" name="selectedSize" value={selectedSize ?? ""} />
+              <fetcher.Form method="post" className="add-to-cart-form">
+                <input type="hidden" name="intent" value="add_to_cart" />
+                <input type="hidden" name="productId" value={product.id} />
+                <input type="hidden" name="name" value={product.name} />
+                <input type="hidden" name="price" value={product.price} />
+                <input type="hidden" name="currency" value={product.currency} />
+                <input type="hidden" name="imageUrl" value={product.images[0] ?? ""} />
+                <input type="hidden" name="sku" value={product.sku ?? ""} />
+                <input type="hidden" name="selectedSize" value={selectedSize ?? ""} />
+                <input type="hidden" name="quantity" value={quantity} />
 
-              {addError && <div className="checkout-error">{addError}</div>}
+                {addError && <div className="checkout-error">{addError}</div>}
 
-              <div className="qty-row">
-                <label htmlFor="quantity" className="qty-label">Qty</label>
-                <input
-                  id="quantity"
-                  name="quantity"
-                  type="number"
-                  min={1}
-                  max={Math.max(product.stock, 10)}
-                  defaultValue={1}
-                  className="qty-input"
-                />
-              </div>
+                <div className="qty-row">
+                  <span className="qty-label">Qty</span>
+                  <div className="qty-stepper">
+                    <button
+                      type="button"
+                      className="qty-step-btn"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1}
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="qty-value" aria-live="polite">{quantity}</span>
+                    <button
+                      type="button"
+                      className="qty-step-btn"
+                      onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                      disabled={quantity >= maxQty}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                </div>
 
-              <button
-                type="submit"
-                className="add-to-cart-btn"
-                disabled={
-                  isAdding ||
-                  sizeRequiredButMissing ||
-                  (product.stock === 0 && product.stock_policy === "block")
-                }
-              >
-                {isAdding
-                  ? "Adding…"
-                  : addedOk
-                  ? "✓ Added to Cart"
-                  : sizeRequiredButMissing
-                  ? "Select a size"
-                  : "Add to Cart"}
-              </button>
-            </fetcher.Form>
+                <button
+                  type="submit"
+                  className="add-to-cart-btn"
+                  disabled={
+                    isAdding ||
+                    sizeRequiredButMissing ||
+                    (product.stock === 0 && product.stock_policy === "block")
+                  }
+                >
+                  {isAdding
+                    ? "Adding…"
+                    : addedOk
+                    ? "✓ Added to Cart"
+                    : sizeRequiredButMissing
+                    ? "Select a size"
+                    : "Add to Cart"}
+                </button>
+              </fetcher.Form>
 
-            <Link to="/cart" className="view-cart-link">View Cart →</Link>
+              <Link to="/cart" className="view-cart-link">View Cart →</Link>
+
+              <ul className="trust-badges">
+                <li><ShieldCheck size={18} strokeWidth={1.75} /> Secure Checkout</li>
+                <li><PackageCheck size={18} strokeWidth={1.75} /> Made to Order</li>
+                <li><Truck size={18} strokeWidth={1.75} /> Pan-India Delivery</li>
+                <li><RotateCcw size={18} strokeWidth={1.75} /> Print Quality Guaranteed</li>
+              </ul>
+            </div>
           </div>
         </div>
 

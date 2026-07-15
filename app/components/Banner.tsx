@@ -23,7 +23,18 @@ export default function Banner() {
 			</div>
 
 			<div className="banner-image">
-				<img src="../../public/images/BannerImg.jpg" alt="" />
+				<picture>
+					<source srcSet="/images/BannerImg.webp" type="image/webp" />
+					<img
+						src="/images/BannerImg.jpg"
+						alt=""
+						loading="eager"
+						fetchPriority="high"
+						decoding="async"
+						width="1920"
+						height="2401"
+					/>
+				</picture>
 			</div>
 		</main>
 	);

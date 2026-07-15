@@ -15,6 +15,13 @@
 
 import axios, { type AxiosInstance } from "axios";
 import crypto from "node:crypto";
+import http from "node:http";
+import https from "node:https";
+
+// Reuse TCP connections across requests instead of opening a fresh
+// connection per API call (reduces TLS handshake latency).
+const httpAgent = new http.Agent({ keepAlive: true });
+const httpsAgent = new https.Agent({ keepAlive: true });
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -106,7 +113,7 @@ async function getAccessToken(): Promise<string> {
   const res = await axios.post(`${BASE_URL}/api/token`, {
     client_id: CLIENT_ID,
     client_secret: CLIENT_SECRET,
-  });
+  }, { httpAgent, httpsAgent });
 
   // Adjust field names to match Qikink's actual token response
   const { access_token, expires_in } = res.data;
@@ -128,6 +135,8 @@ async function getClient(): Promise<AxiosInstance> {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
+    httpAgent,
+    httpsAgent,
   });
 }
 

@@ -1,20 +1,59 @@
+import { useEffect, useRef, useState } from "react"
 import "../styling/Vision.css"
 
 export default function Vision() {
-	return(
-		<section className="vision-cont">
-			<div className="vision-text">
-				<h1 className="vision-title">Vision</h1>
-				<p>At ভদ্রলোক, we started with a simple belief. Culture should not live only in memories, museums, or festivals. It should live with us, every single day.</p>
+	const ref = useRef<HTMLElement>(null)
+	const [visible, setVisible] = useState(false)
 
-				<p>The clothes we wear say something about who we are. We want them to say something about where we come from too. That is why every piece we create draws from the spirit of Bengal while feeling natural in today's world.</p>
+	useEffect(() => {
+		const el = ref.current
+		if (!el) return
+		const io = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) {
+					setVisible(true)
+					io.disconnect()
+				}
+			},
+			{ threshold: 0.2 }
+		)
+		io.observe(el)
+		return () => io.disconnect()
+	}, [])
 
-				<p>Our goal is not to recreate the past. It is to carry it forward. To make tradition feel familiar, comfortable, and relevant without losing what makes it special.</p>
+	return (
+		<section ref={ref} className={`vision-cont${visible ? " is-visible" : ""}`}>
+			<div className="vision-glow" aria-hidden="true" />
+			<div className="vision-grain" aria-hidden="true" />
 
-				<p>
-					If wearing ভদ্রলোক reminds you of home, sparks a conversation, or makes you feel a little more connected to your roots, then we have done what we set out to do.
-					Thank you for being part of this journey. We are only getting started.
+			<div className="vision-inner">
+				<span className="vision-eyebrow">আমাদের বিশ্বাস — Our Belief</span>
+
+				<h1 className="vision-title">
+					<span className="vision-title-line">Bengal,</span>
+					<span className="vision-title-line vision-title-accent">worn with pride.</span>
+				</h1>
+
+				<div className="vision-rule" aria-hidden="true" />
+
+				<p className="vision-body">
+					At ভদ্রলোক, we exist to make Bengali culture wearable — not as
+					nostalgia for the past, but as pride for the present.
 				</p>
+
+				<p className="vision-body">
+					Every piece we create carries a story, an emotion, and a sense of
+					belonging, transforming Bengal's memories, literature, and soul into
+					timeless everyday wear.
+				</p>
+
+				<p className="vision-body">
+					We believe culture survives when it is lived, not just remembered.
+					Through thoughtful design, we want every Bengali, wherever life
+					takes them, to carry their roots with quiet pride.
+				</p>
+
+				<p className="vision-body">Let Bengal speak, without saying a word.</p>
 			</div>
 		</section>
 	)

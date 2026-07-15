@@ -10,20 +10,42 @@ const FALLBACK_COLORS = [
 	"#c9184a", "#344e41", "#3d2b1f", "#4a4e69",
 ];
 
+// Every 5th tile becomes a large "feature" tile (2x2), same trick
+// Samsung's shop-by-category and Amazon's storefront rails use to
+// break up an otherwise flat, repetitive grid.
+function isFeatureTile(index: number) {
+	return index % 5 === 0;
+}
+
 function CategoryCard({ cat, index }: { cat: VyCategory; index: number }) {
 	const bg = FALLBACK_COLORS[index % FALLBACK_COLORS.length];
 	const initials = cat.name.slice(0, 2).toUpperCase();
+	const feature = isFeatureTile(index);
 
 	return (
 		<Link
 			to={`/shop?category=${cat.id}`}
-			className="relative rounded-lg overflow-hidden aspect-square group"
+			className={`group relative overflow-hidden rounded-2xl border border-white/8
+				bg-[#111114] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+				hover:-translate-y-1.5 hover:border-[#d8ad74]/40
+				hover:shadow-[0_24px_60px_rgba(0,0,0,0.55)]
+				${feature ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
 			style={{ textDecoration: "none" }}
 		>
+			{/* count badge — floats top-right, Amazon-style */}
+			<span
+				className="absolute top-3 right-3 z-20 rounded-full px-3 py-1 text-[10px]
+					font-bold tracking-wide text-[#1a1a1a] shadow-lg"
+				style={{ background: "linear-gradient(135deg, #f0cd94, #d8ad74)" }}
+			>
+				Shop
+			</span>
+
 			{/* background: real image or colour swatch */}
 			<div
-				className="w-full h-full flex items-center justify-center
-          transition-transform duration-500 group-hover:scale-105"
+				className="absolute inset-0 flex items-center justify-center
+					transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]
+					group-hover:scale-110"
 				style={{ background: bg }}
 			>
 				{cat.image_url ? (
@@ -34,26 +56,43 @@ function CategoryCard({ cat, index }: { cat: VyCategory; index: number }) {
 						className="w-full h-full object-cover"
 					/>
 				) : (
-					<span className="text-6xl font-bold opacity-20 select-none text-white">
+					<span
+						className={`font-bold opacity-20 select-none text-white
+							${feature ? "text-8xl" : "text-6xl"}`}
+					>
 						{initials}
 					</span>
 				)}
 			</div>
 
-			{/* gradient overlay */}
-			<div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent" />
+			{/* permanent bottom scrim so text stays legible over any image */}
+			<div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
 			{/* label */}
-			<div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-				<p className="text-[11px] font-bold tracking-[0.12em] uppercase leading-tight">
+			<div className="absolute bottom-0 left-0 right-0 z-10 p-4">
+				<p
+					className={`font-extrabold uppercase tracking-[0.08em] text-white leading-tight
+						${feature ? "text-xl" : "text-sm"}`}
+				>
 					{cat.name}
 				</p>
 				{cat.description && (
-					<p className="text-[10px] opacity-60 mt-0.5 tracking-wide line-clamp-1">
+					<p
+						className={`text-white/60 mt-1 tracking-wide line-clamp-2
+							${feature ? "text-xs" : "text-[10px]"}`}
+					>
 						{cat.description}
 					</p>
 				)}
 				<AddonBadgeRow addons={getCategoryAddons(cat as VyCategoryWithAddons)} />
+
+				{/* shop-now arrow, slides in on hover */}
+				<span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-[#d8ad74]">
+					Shop now
+					<span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
+						&rarr;
+					</span>
+				</span>
 			</div>
 		</Link>
 	);
@@ -67,11 +106,14 @@ export default function Categories({ categories }: CategoriesProps) {
 	if (!categories.length) return null;
 
 	return (
-		<section className="px-8 py-12" id="Categories">
-			<p className="text-l tracking-[0.25em] uppercase mb-6">
-				Shop by collection
-			</p>
-			<div className="grid grid-cols-3 gap-2">
+		<section className="px-4 md:px-8 py-16 text-center bg-[#0a0a0b]" id="Categories">
+			<span className="featured-eyebrow block">Curated For You</span>
+			<h2 className="featured-heading mb-8">Shop by Collection</h2>
+			<div
+				className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4
+					auto-rows-[minmax(140px,1fr)] gap-3 text-left max-w-6xl mx-auto"
+				style={{ gridAutoFlow: "dense" }}
+			>
 				{categories.map((cat, i) => (
 					<CategoryCard key={cat.id} cat={cat} index={i} />
 				))}

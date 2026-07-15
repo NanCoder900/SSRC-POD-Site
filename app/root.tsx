@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root";
 import TelemetryProvider from "~/components/TelemetryProvider";
+import RouteProgress from "~/components/RouteProgress";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -47,6 +48,7 @@ export default function App() {
     // TelemetryProvider wraps the entire app so every route gets
     // continuous scroll, dwell, heartbeat, and session_end tracking.
     <TelemetryProvider>
+      <RouteProgress />
       <Outlet />
     </TelemetryProvider>
   );

@@ -13,7 +13,7 @@
     "@prisma/client": "^7.8.0",
     "@react-router/node": "7.16.0",
     "@react-router/serve": "7.16.0",
-    "@varyar/vy-ecom-core": "1.0.0",
+    "@varyar/vy-ecom-core": "^2.2.0",
     "@varyar/vy-ecom-telemetry": "1.0.0",
     "axios": "^1.18.0",
     "cashfree-pg": "^6.0.4",
