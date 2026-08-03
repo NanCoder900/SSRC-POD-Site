@@ -273,9 +273,9 @@ export default function Shop() {
       <NavBar />
       <div className="products-page">
         <div className="hero">
-          <span className="hero-eyebrow">Print-on-Demand Store</span>
-          <h1>{activeCategory ? activeCategory.name : "Shop the Collection"}</h1>
-          <p>Discover unique designs and premium quality products, made to order.</p>
+          {/* <span className="hero-eyebrow">Print-on-Demand Store</span> */}
+          <h1>{activeCategory ? activeCategory.name : "The ভদ্রলোক Collections"}</h1>
+          <p>Each piece carries a story — from Bengal's streets, literature, and soul, made for everyday wear.</p>
         </div>
 
         <div className="shop-toolbar">

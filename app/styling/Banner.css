@@ -1,141 +1,413 @@
-.banner {
-	position: relative;
-	min-height: 100dvh;
-	width: 100%;
+/* ─────────────────────────────────────────────────────────────
+   ভদ্রলোক — Hero section with full border frame
+   Palette: Cream #F7F2E9, Ink #1C1A17, Maroon accent #8C2A2E
+   ───────────────────────────────────────────────────────────── */
 
-	padding-top: 60px;
-	padding-left: 24px;
-	padding-right: 24px;
-	background-image: linear-gradient(#1b2a4a99, #1b2a4a99), image-set(url("images/BannerBg.webp") type("image/webp"), url("images/BannerBg.jpg") type("image/jpeg"));
-	background-size: cover;
-	background-repeat: no-repeat;
-	background-position: center;
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+Bengali:wght@500;700&family=Inter:wght@400;500;600&display=swap");
 
-	display: flex;
-	align-items: center;
-	justify-content: space-around;
-
-
-	overflow: hidden;
+* {
+   margin: 0;
+   padding: 0;
+   box-sizing: border-box;
 }
 
-.banner-text {
-	display: flex;
-	flex-direction: column;
-	/* align-items: center; */
-	/* justify-content: center; */
-
-	/* text-align: center; */
-	color: #F5EFE4;
+:root {
+   --cream: #f7f2e9;
+   --ink: #1c1a17;
+   --maroon: #8c2a2e;
+   --maroon-soft: #8c2a2e8c;
+   --maroon-mid: #1c03048c;
 }
 
-.banner-title{
-	font-size: 5rem;
-	font-weight: 800;
-	line-height: 1.15;
+body {
+   background-color: var(--cream);
+   overflow-x: hidden;
+}
+/* ── Outer frame grid ────────────────────────────────────────── */
 
-	/* color: white; */
+.frame {
+   position: relative;
+   margin: -76px 0.5rem 0.5rem 0.5rem; 
+   --edge: 2.5rem;
 
-	max-width: 48rem;
-	margin-bottom: 1rem;
+   display: grid;
+   grid-template-columns: var(--edge) 1fr var(--edge);
+   grid-template-rows: auto var(--edge);
+   /* height: 100dvh; */
+   background: var(--cream);
+   color: var(--ink);
+   font-family: "Inter", sans-serif;
 }
 
-.banner-description {
-	max-width: 28rem;
-
-	/* font-size: 0.875rem; */
-	line-height: 1.7;
-
-	/* color: rgba(255, 255, 255, 0.55); */
-
-	margin-bottom: 2rem;
+.frame__corner {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border: 2px solid var(--maroon);
+   background: var(--cream);
+   z-index: 2;
 }
 
-.banner-actions {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	z-index: 2;
-
-
-	> * {
-		cursor: pointer;
-	}
+.frame__corner--bl {
+   grid-row: 2;
+   grid-column: 1;
+}
+.frame__corner--br {
+   grid-row: 2;
+   grid-column: 3;
 }
 
-.btn-primary {
-	/* background: white; */
-	/* color: black; */
-
-	background-color: #1B2A4A;
-	color: white;
-
-	border: none;
-	border-radius: 999px;
-
-	padding: 0.75rem 1.5rem;
-
-	font-size: 0.9rem;
-	font-weight: 500;
-
-	transition: background-color 0.2s ease;
-
+.corner-ornament {
+   color: var(--maroon);
+   font-size: 1.5rem;
+   line-height: 1;
 }
 
-.btn-primary:hover {
-	color: #C8572A;
-	background-color: transparent;
-	backdrop-filter: blur(20px);
-	outline: 2px solid;
+.frame__edge {
+   position: relative;
+   overflow: hidden;
+   background: var(--cream);
+   min-height: 0;
 }
 
-.btn-secondary {
-	background: transparent;
-
-	color: #E0A527;
-	border: 1px solid #E0A527;
-	border-radius: 999px;
-
-	padding: 0.75rem 1.5rem;
-
-	font-size: 0.875rem;
-
-	cursor: pointer;
-	transition: all 0.2s ease;
+.frame__edge--bottom {
+   grid-row: 2;
+   grid-column: 2;
+   border-top: 2px solid var(--maroon);
+   border-bottom: 2px solid var(--maroon);
 }
 
-.btn-secondary:hover {
-	/* color: white; */
-	border-color: rgba(255, 255, 255, 0.4);
-}
-
-.banner-image img {
-	width: 500px;
-	height: 70dvh;
-	border-radius: 20px;
-
-}
-
-.banner-image {
-  aspect-ratio: 4 / 5;      /* portrait orientation, matches your mockup's framed shot */
-  width: 40%;               /* relative to hero width, not a fixed px */
-  max-width: 420px;
-  border-radius: 24px;      /* matches the rounded frame in your mockup */
+.frame__edge--left,
+.frame__edge--right {
+  position: absolute;
+  top: 0;
+  bottom: var(--edge); /* stops above the bottom corner row */
+  width: var(--edge);
   overflow: hidden;
-  position: relative;
+  border-left: 2px solid var(--maroon);
+  border-right: 2px solid var(--maroon);
 }
 
-.banner-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;        /* crops to fill the frame without distorting */
-  object-position: center 20%; /* nudge focal point up toward the face if needed */
+.frame__edge--left { left: 0; }
+.frame__edge--right { right: 0; }
+
+.frame__content {
+   grid-row: 1;
+   grid-column: 2;
+   overflow: hidden;
+   min-height: 0;
 }
 
-.roots-txt {
-	color: #E0A527;
+/* ── Border strip content ───────────────────────────────────── */
+
+.border-strip {
+   width: 100%;
+   height: 100%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 1.3rem;
 }
 
-.pride-txt {
-	color: #D9677A;
+.border-strip__text {
+   white-space: nowrap;
+   color: var(--maroon);
+   font-family: "Noto Sans Bengali", sans-serif;
+   font-weight: 500;
+   letter-spacing: 0.2rem;
+}
+
+.border-strip__column {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 9px;
+}
+
+.border-strip__glyph {
+   color: var(--maroon);
+   font-family: "Noto Sans Bengali", sans-serif;
+   font-weight: 500;
+   line-height: 1.2;
+}
+
+/* ── Hero layout ─────────────────────────────────────────────── */
+
+.hero {
+   display: flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 40px;
+   padding: 8rem 4rem 5rem;
+   margin: 0 auto;
+}
+
+.hero__copy {
+   position: relative;
+   padding-top: 10px;
+}
+
+.hero__watermark {
+   position: absolute;
+   top: -5rem;
+   left: 6px;
+   font-family: "Noto Sans Bengali", sans-serif;
+   font-size: 10rem;
+   font-weight: 700;
+   color: rgba(28, 26, 23, 0.06);
+   line-height: 1;
+   z-index: 0;
+   pointer-events: none;
+}
+
+.hero__heading {
+   position: relative;
+   z-index: 1;
+   font-family: "Playfair Display", serif;
+   text-transform: uppercase;
+   /* font-weight: 900; */
+   line-height: 0.98;
+   font-size: clamp(48px, 5.8vw, 92px);
+   margin-bottom: 28px;
+}
+
+.hero__heading-line {
+   display: block;
+}
+
+.hero__heading-line--dark {
+   color: var(--ink);
+}
+
+.hero__heading-line--accent {
+   color: var(--maroon);
+   font-weight: 900;
+   letter-spacing: 5px;
+}
+
+.hero__rule {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   width: 100px;
+   height: 1px;
+   background: var(--maroon-soft);
+   margin-bottom: 26px;
+   position: relative;
+}
+
+.hero__rule::after {
+   content: "";
+   position: absolute;
+   right: -18px;
+   top: 50%;
+   transform: translateY(-50%) rotate(45deg);
+   width: 6px;
+   height: 6px;
+   background: var(--maroon);
+}
+
+.banner-subtext {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 4rem;
+   align-items: center;
+}
+
+.hero__subheading {
+   font-size: 15px;
+   font-weight: 600;
+   letter-spacing: 0.03em;
+   line-height: 1.6;
+   text-transform: uppercase;
+   color: var(--ink);
+   margin-bottom: 34px;
+   max-width: 380px;
+}
+
+.hero__actions {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+   margin-bottom: 44px;
+}
+
+.btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   padding: 15px 30px;
+   font-size: 13px;
+   font-weight: 600;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
+   text-decoration: none;
+   border-radius: 2px;
+   transition: all 0.2s ease;
+}
+
+.btn--solid {
+   background: var(--maroon);
+   color: var(--cream);
+   border: 1px solid var(--maroon);
+}
+
+.btn--solid:hover {
+   background: #731f23;
+   border-color: #731f23;
+}
+
+.btn--outline {
+   background: transparent;
+   color: var(--maroon);
+   border: 1px solid var(--maroon);
+}
+
+.btn--outline:hover {
+   background: var(--maroon);
+   color: var(--cream);
+}
+
+/* ── Heritage badge (circular text) ─────────────────────────────── */
+
+.badge {
+   position: relative;
+   width: 110px;
+   height: 110px;
+   color: var(--maroon);
+}
+
+.badge__ring {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   animation: spin 22s linear infinite;
+}
+
+.badge__ring-text {
+   font-family: "Inter", sans-serif;
+   font-size: 1.2rem;
+   font-weight: 600;
+   letter-spacing: 0.1rem;
+   text-transform: uppercase;
+   fill: var(--maroon);
+}
+
+.badge__flower {
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   width: 40px;
+   height: 40px;
+   transform: translate(-50%, -50%);
+   color: var(--maroon);
+}
+
+@keyframes spin {
+   from {
+      transform: rotate(0deg);
+   }
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .badge__ring {
+      animation: none;
+   }
+}
+
+/* ── Media / portrait ─────────────────────────────────────────── */
+
+.hero__media {
+   position: relative;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.hero__media-wash {
+   position: absolute;
+   top: 8%;
+   right: 4%;
+   width: 62%;
+   height: 62%;
+   /* background: var(--maroon); */
+   opacity: 0.85;
+   border-radius: 48% 52% 55% 45% / 55% 45% 55% 45%;
+   z-index: 0;
+}
+
+.hero__media-frame {
+   position: relative;
+   z-index: 1;
+   width: 100%;
+   max-width: 560px;
+   aspect-ratio: 3 / 4;
+   overflow: hidden;
+   border-top-left-radius: 40px;
+}
+
+.hero__media-img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   object-position: top center;
+   display: block;
+   /* background: #ded6c4; */
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+   .hero {
+      grid-template-columns: 1fr;
+   }
+
+   .hero__media-frame {
+      max-width: 420px;
+      margin: 0 auto;
+   }
+
+   .hero__watermark {
+      font-size: 110px;
+   }
+}
+
+@media (max-width: 560px) {
+   .frame {
+      --edge: 1.75rem;
+   }
+
+   .hero {
+      padding: 20px 22px 44px;
+   }
+
+   .hero__heading {
+      font-size: clamp(38px, 12vw, 60px);
+   }
+
+   .hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+   }
+
+   .badge {
+      margin: 0 auto;
+   }
+
+   .border-strip__text {
+      font-size: 0.9rem;
+      letter-spacing: 0.12rem;
+   }
+
+   .border-strip__glyph {
+      font-size: 10px;
+   }
+
+   .corner-ornament {
+      font-size: 1.1rem;
+   }
 }

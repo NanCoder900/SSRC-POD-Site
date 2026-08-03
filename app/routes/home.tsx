@@ -1,9 +1,9 @@
 import type { Route } from "./+types/home";
 import { useLoaderData } from "react-router";
 import Banner from "~/components/Banner";
+import NavBar from "~/components/NavBar";
 import Categories from "~/components/Categories";
 import HowItWorks from "~/components/HowItWorks";
-import NavBar from "~/components/NavBar";
 import Footer from "~/components/Footer";
 import { VyEssentials } from "@varyar/vy-ecom-core";
 import { getSession, getCart, cartCount } from "~/lib/cart.server";
@@ -11,6 +11,7 @@ import { sendTelemetry, parseUA, resolveSessionId, classifyReferrer } from "~/li
 import { Link } from "react-router";
 import Vision from "~/components/Vision";
 import "~/styling/Featured.css";
+import TopBorderStrip from "~/components/Topborderstrip";
 
 const vy = new VyEssentials();
 
@@ -58,7 +59,10 @@ export default function Home() {
 
   return (
     <>
-      <NavBar cartCount={count} />
+      <TopBorderStrip />
+      {/* <div style={{height: "0", overflow: "visible", position: "relative", zIndex: "20"}}> */}
+        <NavBar cartCount={count} />
+      {/* </div> */}
       <Banner />
       <Vision />
       <Categories categories={categories} />

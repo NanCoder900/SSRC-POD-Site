@@ -23,37 +23,30 @@ export default function Vision() {
 
 	return (
 		<section ref={ref} className={`vision-cont${visible ? " is-visible" : ""}`}>
-			<div className="vision-glow" aria-hidden="true" />
-			<div className="vision-grain" aria-hidden="true" />
-
 			<div className="vision-inner">
 				<span className="vision-eyebrow">আমাদের বিশ্বাস — Our Belief</span>
 
-				<h1 className="vision-title">
-					<span className="vision-title-line">Bengal,</span>
-					<span className="vision-title-line vision-title-accent">worn with pride.</span>
-				</h1>
-
-				<div className="vision-rule" aria-hidden="true" />
-
-				<p className="vision-body">
-					At ভদ্রলোক, we exist to make Bengali culture wearable — not as
-					nostalgia for the past, but as pride for the present.
-				</p>
-
-				<p className="vision-body">
-					Every piece we create carries a story, an emotion, and a sense of
-					belonging, transforming Bengal's memories, literature, and soul into
-					timeless everyday wear.
-				</p>
-
-				<p className="vision-body">
-					We believe culture survives when it is lived, not just remembered.
-					Through thoughtful design, we want every Bengali, wherever life
-					takes them, to carry their roots with quiet pride.
-				</p>
-
-				<p className="vision-body">Let Bengal speak, without saying a word.</p>
+				<div className="vision-card">
+					<h1 className="vision-title">
+						<span className="vision-title-line">Bengal,</span>
+						<span className="vision-title-line vision-title-accent">worn with pride.</span>
+					</h1>
+					<p className="vision-body">
+						At <span className="brand-name">ভদ্রলোক</span>, we exist to make Bengali culture wearable — not as
+						nostalgia for the past, but as pride for the present.
+					</p>
+					<p className="vision-body">
+						Every piece we create carries a story, an emotion, and a sense of
+						belonging, transforming Bengal's memories, literature, and soul into
+						timeless everyday wear.
+					</p>
+					<p className="vision-body">
+						We believe culture survives when it is lived, not just remembered.
+						Through thoughtful design, we want every Bengali, wherever life
+						takes them, to carry their roots with quiet pride.
+					</p>
+					<p className="vision-footer">Let Bengal speak, without saying a word.</p>
+				</div>
 			</div>
 		</section>
 	)

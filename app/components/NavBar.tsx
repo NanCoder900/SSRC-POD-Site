@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavScroll } from "../hooks/useNavScroll";
-import { Search, User, ShoppingCart } from "lucide-react";
+import { Search, User, ShoppingCart, ShoppingBag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useFetcher } from "react-router";
 import "../styling/NavBar.css";
@@ -24,12 +24,13 @@ const NAV_LINKS = [
 
 const ICONS: Record<string, LucideIcon> = {
   search: Search,
-  cart: ShoppingCart,
+  cart: ShoppingBag,
   account: User,
 };
 
 export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
-  const visible = useNavScroll();
+  // const visible = useNavScroll();
+  const visible = true;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);

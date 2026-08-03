@@ -1,0 +1,59 @@
+.top-strip {
+  position: relative;
+  z-index: 5;
+  --edge: 2.5rem;
+
+  margin: .5rem .5rem 0 .5rem; /* matches .frame's .5rem inset; no bottom margin — sits flush above the nav/frame */
+
+  display: grid;
+  grid-template-columns: var(--edge) 1fr var(--edge);
+  height: var(--edge);
+
+  background: var(--cream);
+  /* border: 2px solid var(--maroon); */
+}
+
+.top-strip__corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--maroon);
+  background: var(--cream);
+  color: var(--maroon);
+  font-size: 1.5rem;
+  line-height: 1;
+  z-index: 2;
+}
+
+.top-strip__track {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 2px solid var(--maroon);
+  border-bottom: 2px solid var(--maroon);
+}
+
+.top-strip__text {
+  white-space: nowrap;
+  color: var(--maroon);
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-weight: 500;
+  font-size: 1.3rem;
+  letter-spacing: 0.2rem;
+}
+
+@media (max-width: 560px) {
+  .top-strip {
+    --edge: 1.75rem;
+  }
+
+  .top-strip__text {
+    font-size: 0.9rem;
+    letter-spacing: 0.12rem;
+  }
+
+  .top-strip__corner {
+    font-size: 1.1rem;
+  }
+}
