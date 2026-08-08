@@ -270,11 +270,15 @@ export default function Shop() {
 
   return (
     <>
+          
+      <div style={{overflow: "visible", position: "sticky", zIndex: "20", top: "1rem"}}>
       <NavBar />
+      </div>
       <div className="products-page">
-        <div className="hero">
+        <div className="shop-hero">
           {/* <span className="hero-eyebrow">Print-on-Demand Store</span> */}
-          <h1>{activeCategory ? activeCategory.name : "The ভদ্রলোক Collections"}</h1>
+          {/* <h1>{activeCategory ? activeCategory.name : "The ভদ্রলোক Collections"}</h1> */}
+          <h1>The <span className="brand">ভদ্রলোক</span> Collections</h1>
           <p>Each piece carries a story — from Bengal's streets, literature, and soul, made for everyday wear.</p>
         </div>
 

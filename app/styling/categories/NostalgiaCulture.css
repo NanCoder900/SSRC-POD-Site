@@ -1,61 +1,113 @@
 .category.nostalgia-culture {
-  background-color: var(--maroon);
-  color: var(--cream);
-  padding: 60px 5dvw;
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
+   background-color: var(--maroon);
+   color: var(--cream);
+   padding: clamp(3rem, 12dvh, 8rem) clamp(1.25rem, 5dvw, 4rem);
+   display: flex;
+   flex-direction: column;
+   min-height: 100%;
 
-  h1 {
-    font-family: "Noto Sans Bengali", serif;
-    font-weight: 700;
-    font-size: 8rem;
-    text-align: left;
-    margin-bottom: 2rem;
-  }
+   h1 {
+      font-family: "Noto Sans Bengali", serif;
+      font-weight: 700;
+      font-size: clamp(2.5rem, 6vw + 1rem, 8rem);
+      text-align: left;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+   }
+   h2 {
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1vw + 1rem, 5rem);
+      /* text-align: center; */
+      margin-bottom: 2rem;
+      line-height: 1.1;
+      color: var(--ink);
+   }
 
-  .content-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 4rem;
-    row-gap: 2rem;
-    align-items: end;
-  }
+   .content-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: clamp(1.5rem, 4vw, 4rem);
+      row-gap: 2rem;
+      align-items: end;
+   }
 
-  p {
-    font-weight: 600;
-    width: min(100%, 850px);
-    font-size: 2rem;
-    line-height: 1.5;
-    margin-bottom: 1rem;
-	text-align: right;
+   p {
+      font-weight: 600;
+      width: min(100%, 850px);
+      font-size: clamp(1.15rem, 1.5vw + 0.7rem, 2rem);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      text-align: right;
+      margin-inline-start: auto;
 
-    grid-column: 2 / 4;
-    grid-row: 1;
-    align-self: start;
-  }
+      grid-column: 2 / 4;
+      grid-row: 1;
+      align-self: start;
+   }
 
-  .product {
-    background-color: var(--ink);
-    border-radius: 2px;
-  }
+   button {
+      display: block;
+      margin-top: 1rem;
+      margin-inline-start: auto;
+      background-color: var(--cream);
+      color: var(--maroon);
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+   }
 
-  .product:nth-of-type(1) {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    height: 550px;
-  }
+   .product {
+      background-color: var(--ink);
+      border-radius: 2px;
+   }
 
-  .product:nth-of-type(2) {
-    grid-column: 2;
-    grid-row: 2;
-    height: 400px;
-  }
+   .product:nth-of-type(1) {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      height: clamp(340px, 44vw, 550px);
+   }
 
-  .product:nth-of-type(3) {
-    grid-column: 3;
-    grid-row: 2;
-    height: 350px;
-  }
+   .product:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 2;
+      height: clamp(250px, 32vw, 400px);
+   }
+
+   .product:nth-of-type(3) {
+      grid-column: 3;
+      grid-row: 2;
+      height: clamp(220px, 28vw, 350px);
+   }
+
+   /* Phone: the tall left column + 2-up right column can't fit side by side,
+     stack everything and let p regain full width */
+   @media (max-width: 640px) {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+
+      h1 {
+         font-size: clamp(2.25rem, 12vw, 3.5rem);
+      }
+
+      .content-row {
+         grid-template-columns: 1fr;
+         row-gap: 1.5rem;
+      }
+
+      p {
+         grid-column: 1;
+         grid-row: auto;
+         text-align: left;
+         margin-inline-start: 0;
+         font-size: 1.15rem;
+      }
+
+      .product:nth-of-type(1),
+      .product:nth-of-type(2),
+      .product:nth-of-type(3) {
+         grid-column: 1;
+         grid-row: auto;
+         height: 260px;
+      }
+   }
 }

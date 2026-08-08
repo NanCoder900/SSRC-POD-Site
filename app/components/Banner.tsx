@@ -166,11 +166,11 @@ export default function Banner() {
               the reference (portrait orientation, subject off-center right).
             */}
             <div className="hero__media-frame">
-              <img
-                src="/images/hero-portrait.jpg"
+              {/* <img
+                src=""
                 alt="Image"
                 className="hero__media-img"
-              />
+              /> */}
             </div>
           </div>
         </main>

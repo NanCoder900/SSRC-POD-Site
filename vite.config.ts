@@ -7,4 +7,11 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  optimizeDeps: {
+    include: [
+      "lucide-react",
+      "@varyar/vy-ecom-core",
+      "@varyar/vy-ecom-telemetry/server",
+    ],
+  },
 });

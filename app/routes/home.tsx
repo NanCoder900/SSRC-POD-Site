@@ -3,7 +3,7 @@ import { useLoaderData } from "react-router";
 import Banner from "~/components/Banner";
 import NavBar from "~/components/NavBar";
 import Categories from "~/components/Categories";
-import HowItWorks from "~/components/HowItWorks";
+// import HowItWorks from "~/components/HowItWorks";
 import Footer from "~/components/Footer";
 import { VyEssentials } from "@varyar/vy-ecom-core";
 import { getSession, getCart, cartCount } from "~/lib/cart.server";
@@ -60,12 +60,13 @@ export default function Home() {
   return (
     <>
       <TopBorderStrip />
-      {/* <div style={{height: "0", overflow: "visible", position: "relative", zIndex: "20"}}> */}
-        <NavBar cartCount={count} />
-      {/* </div> */}
+      <div style={{height: "0", overflow: "visible", position: "sticky", zIndex: "20", top: "1rem"}}>
+        <NavBar cartCount={count} page="home" />
+      </div>
       <Banner />
       <Vision />
-      <Categories categories={categories} />
+      {/* <Categories categories={categories} /> */}
+      <Categories />
 
       {featured.length > 0 && (
         <section className="featured-section">
@@ -106,7 +107,6 @@ export default function Home() {
         </section>
       )}
 
-      <HowItWorks />
       <Footer />
     </>
   );

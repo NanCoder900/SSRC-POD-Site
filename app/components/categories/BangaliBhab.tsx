@@ -3,9 +3,12 @@ export default function BangaliBhab() {
 	return (
 		<section className="category bangali-bhab">
 			<h1>বাঙালি বাঙালি ভাব</h1>
+			<h2>BANGALI BANGALI BHAB</h2>
 
 			<div className="content-row">
-				<p>Unapologetically classic, endlessly iconic. <br />Wear your everyday Bengali spirit on your sleeve with styles that feel like home.</p>
+				<p>Unapologetically classic, endlessly iconic. <br />Wear your everyday Bengali spirit on your sleeve with styles that feel like home.
+				<button>Explore more</button>
+				</p>
 					<div className="product"></div>
 					<div className="product"></div>
 					<div className="product"></div>

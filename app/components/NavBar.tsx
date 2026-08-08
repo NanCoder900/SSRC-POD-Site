@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useNavScroll } from "../hooks/useNavScroll";
-import { Search, User, ShoppingCart, ShoppingBag } from "lucide-react";
+// import { useNavScroll } from "../hooks/useNavScroll";
+import { Search, User, ShoppingBag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useFetcher } from "react-router";
-import "../styling/NavBar.css";
+import "~/styling/NavBar.css";
 
 type Suggestion = {
   type: "product" | "category";
@@ -19,7 +19,7 @@ const NAV_LINKS = [
   { label: "Shop",        href: "/shop" },
   { label: "Collections", href: "/categories" },
   { label: "About",       href: "/about" },
-  { label: "Contact Us",  href: "/contact" },
+  { label: "Contact",  href: "/contact" },
 ];
 
 const ICONS: Record<string, LucideIcon> = {
@@ -28,7 +28,7 @@ const ICONS: Record<string, LucideIcon> = {
   account: User,
 };
 
-export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
+export default function NavBar({ cartCount = 0, page }: { cartCount?: number, page?: "home" | "shop" | "cart" | "account" }) {
   // const visible = useNavScroll();
   const visible = true;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +53,7 @@ export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
 
   return (
     <>
-      <nav className={`navbar ${visible ? "visible" : "hidden"}`}>
+      <nav className={`navbar ${visible ? "visible" : "hidden"} ${page}`}>
         <div className="navbar-container">
           {/* Hamburger — mobile left, hidden on md+ */}
           <button
@@ -95,9 +95,9 @@ export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
               </Link>
             </li>
             <li>
-              <button className="icon-btn" aria-label="account">
-                <ICONS.account size={18} />
-              </button>
+                <Link to="/account" className="icon-btn account-icon-btn" aria-label="account">
+                  <ICONS.account size={18} />
+                </Link>
             </li>
           </ul>
 
@@ -163,10 +163,10 @@ export default function NavBar({ cartCount = 0 }: { cartCount?: number }) {
                 <ICONS.cart size={18} />
                 <span>Cart{cartCount > 0 ? ` (${cartCount})` : ""}</span>
               </Link>
-              <button className="mobile-action-btn" aria-label="account">
+              <Link to="/account" className="mobile-action-btn" aria-label="account">
                 <ICONS.account size={18} />
                 <span>Account</span>
-              </button>
+              </Link>
             </li>
           </ul>
         </div>

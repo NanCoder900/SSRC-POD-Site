@@ -79,3 +79,18 @@ model Product {
   imageUrl    String
   description String
 }
+
+model Review {
+  id          String   @id @default(cuid())
+  productId   String   // VarYar product id — reviews live in your DB, not VarYar's
+  productSlug String   // denormalized for easy lookups by slug
+  name        String
+  email       String
+  rating      Int      // 1–5
+  title       String?
+  body        String
+  createdAt   DateTime @default(now())
+
+  @@index([productId])
+  @@unique([productId, email]) // one review per email per product
+}

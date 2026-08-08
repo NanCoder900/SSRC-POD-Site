@@ -9,6 +9,7 @@ export default [
   route("cart",               "routes/cart.tsx"),
   route("checkout",           "routes/checkout.tsx"),
   route("checkout/success",   "routes/checkout.success.tsx"),
+  route("account",            "routes/account.tsx"),
 
   // API routes
   route("api/suggestions",          "routes/api.suggestions.ts"),

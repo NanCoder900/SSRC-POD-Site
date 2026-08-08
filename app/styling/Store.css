@@ -29,8 +29,7 @@
 /* ── shop page additions ────────────────────────────────────────────────── */
 .shop-search-row {
   max-width: 520px;
-  margin: 0 auto 2rem;
-  padding: 0 1rem;
+  margin: 0 auto;
 }
 
 .shop-search-input {

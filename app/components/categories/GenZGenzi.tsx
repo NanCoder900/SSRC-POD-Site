@@ -4,7 +4,10 @@ export default function GenZGenzi() {
 		<section className="category genz-genzi">
 			<div className="text-block">
 				<h1>Gen-Z গেঞ্জি</h1>
-				<p>Bengali roots meets high-street attitude. <br />Bold slang, modern fits, and fresh energy designed for the new generation.</p>
+				<h2>GEN-Z GENZI</h2>
+				<p>Bengali roots meets high-street attitude. <br />Bold slang, modern fits, and fresh energy designed for the new generation.
+				<button>Explore more</button>
+				</p>
 			</div>
 
 				{/* <div className="products"> */}

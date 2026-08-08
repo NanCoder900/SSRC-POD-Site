@@ -9,13 +9,17 @@ import { useState } from "react";
 import { ShieldCheck, Truck, PackageCheck, RotateCcw, Minus, Plus } from "lucide-react";
 import { VyEssentials } from "@varyar/vy-ecom-core";
 import { getSession, commitSession, getCart, setCart, addToCart } from "~/lib/cart.server";
+import { getProductReviews, createReview } from "~/lib/reviews.server";
 import { sendTelemetry, parseUA, resolveSessionId, classifyReferrer } from "~/lib/telemetry.server";
 import type { Route } from "./+types/product";
 import NavBar from "~/components/NavBar";
+
 import Footer from "~/components/Footer";
 import TelemetryProvider from "~/components/TelemetryProvider";
 import { AddonSpecList, SizePicker } from "~/components/MarketplaceAddons";
 import { getProductAddons, getProductSizeOptions, type VyProductWithAddons } from "~/lib/marketplace-fields";
+import ProductReviews from "~/components/ProductReviews";
+import "~/styling/Shop.css";
 
 const vy = new VyEssentials();
 
@@ -49,6 +53,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ? categories.find((c) => c.id === product.category_id) ?? null
     : null;
 
+  const { reviews, stats } = await getProductReviews(product.id);
+
   // Telemetry
   const ua = request.headers.get("user-agent") ?? "";
   const ref = request.headers.get("referer");
@@ -74,7 +80,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ...parseUA(ua),
   });
 
-  return { product, category };
+  return { product, category, reviews, reviewStats: stats };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -124,6 +130,34 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  if (intent === "submit_review") {
+    const product = await vy.getProductBySlug(slug);
+    if (!product) return data({ok: false, error: "Product not found."}, {status: 404});
+
+    // currently being setup for case without auth, will change later.
+    const result = await createReview({
+      productId: product.id,
+      productSlug: slug!,
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      rating: Number(formData.get("rating") ?? 0),
+      title: String(formData.get("title") ?? ""),
+      body: String(formData.get("body") ?? ""),
+      honeypot: String(formData.get("company") ?? ""),
+    });
+
+    // sendTelemetry({
+    //   event_type: "review_submit",
+    //   anon_session_id: resolveSessionId(request),
+    //   product_id: product.id,
+    //   page_path: `/product/${slug}`,
+    //   page_title:   `${product.name} - ভদ্রলোক`,
+    //   ...parseUA(request.headers.get("user-agent") ?? ""),
+    // });
+
+    return data(result, { status: result.ok ? 200 : 422 })
+  }
+
   return data({ ok: false, error: "Unknown intent" }, { status: 400 });
 }
 
@@ -155,7 +189,7 @@ function ProductDetailSkeleton() {
 }
 
 export default function ProductPage() {
-  const { product, category } = useLoaderData<typeof loader>();
+  const { product, category, reviews, reviewStats } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const navigation = useNavigation();
   const location = useLocation();
@@ -370,6 +404,7 @@ export default function ProductPage() {
             <p>{product.description}</p>
           </div>
         )}
+        <ProductReviews reviews={reviews} stats={reviewStats} />
       </main>
       <Footer />
     </TelemetryProvider>

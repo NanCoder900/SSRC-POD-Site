@@ -6,7 +6,6 @@
 }
 
 html, body {
-  /* overflow-x: hidden; */
   scroll-behavior: smooth;
 }
 
@@ -18,9 +17,6 @@ body {
     color-scheme: dark;
   }
 } */
-
-/* Store-wide styles */
-@import "./styling/Store.css";
 
 /* ── global route-progress bar ──────────────────────────────────────────── */
 .route-progress-track {
