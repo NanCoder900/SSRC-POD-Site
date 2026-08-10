@@ -10,11 +10,16 @@ export default [
   route("checkout",           "routes/checkout.tsx"),
   route("checkout/success",   "routes/checkout.success.tsx"),
   route("account",            "routes/account.tsx"),
+  route("cancellation-policy","routes/cancellation-policy.tsx"),
+  route("return-policy","routes/return-policy.tsx"),
 
   // API routes
   route("api/suggestions",          "routes/api.suggestions.ts"),
   route("api/telemetry-relay",      "routes/api.telemetry-relay.ts"),
   route("api/cashfree-webhook",     "routes/webhooks.cashfree.ts"),
   route("api/qikink-webhook",       "routes/webhooks.qikink.ts"),
+
+  // Catch-all — must stay last so it only matches unmatched paths
+  route("*", "routes/404.tsx"),
 ] satisfies RouteConfig;
   

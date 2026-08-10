@@ -10,6 +10,7 @@ import {
 import type { Route } from "./+types/root";
 import TelemetryProvider from "~/components/TelemetryProvider";
 import RouteProgress from "~/components/RouteProgress";
+import { getSession, getCart, cartCount } from "~/lib/cart.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -21,9 +22,15 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,900&display=swap",
   },
 ];
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await getSession(request.headers.get("Cookie"));
+  const cart = getCart(session);
+  return { cartCount: cartCount(cart) };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

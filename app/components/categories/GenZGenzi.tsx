@@ -1,7 +1,9 @@
 import "~/styling/categories/GenZGenzi.css";
+import { useScrollReveal } from "~/hooks/useScrollReveal";
 export default function GenZGenzi() {
+	const ref = useScrollReveal<HTMLElement>();
 	return (
-		<section className="category genz-genzi">
+		<section ref={ref} className="category genz-genzi">
 			<div className="text-block">
 				<h1>Gen-Z গেঞ্জি</h1>
 				<h2>GEN-Z GENZI</h2>

@@ -49,9 +49,13 @@ export function setCart(session: Awaited<ReturnType<typeof getSession>>, cart: C
 }
 
 export function cartTotal(cart: Cart): number {
-  return cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-}
+  const totalPaise = cart.items.reduce(
+    (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
+    0
+  );
 
+  return totalPaise / 100;
+}
 export function cartCount(cart: Cart): number {
   return cart.items.reduce((sum, item) => sum + item.quantity, 0);
 }

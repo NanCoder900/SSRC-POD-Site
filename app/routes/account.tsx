@@ -5,9 +5,9 @@
  * against a stubbed session shape — see the TODO block in the loader.
  */
 
-import { useLoaderData, Link, Form, useNavigation } from "react-router";
+import { useLoaderData, Link, Form, useNavigation, useFetcher } from "react-router";
 import { data, redirect } from "react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   User as UserIcon,
   Package,
@@ -16,10 +16,12 @@ import {
   LogOut,
   ChevronRight,
   Pencil,
+  Heart,
+  Trash2,
 } from "lucide-react";
 // import { VyEssentials } from "@varyar/vy-ecom-core";
 import { sendTelemetry, parseUA, resolveSessionId } from "~/lib/telemetry.server";
-import { getSession, getCart, cartTotal } from "~/lib/cart.server";
+import { getSession, getCart, cartTotal, cartCount } from "~/lib/cart.server";
 import type { Route } from "./+types/account";
 import NavBar from "~/components/NavBar";
 import Footer from "~/components/Footer";
@@ -27,7 +29,7 @@ import CartView from "~/components/CartView";
 import "~/styling/Account.css";
 
 // const vy = new VyEssentials();
-
+``
 export function meta() {
   return [
     { title: "My Account — ভদ্রলোক" },
@@ -71,6 +73,18 @@ type Address = {
   isDefault: boolean;
 };
 
+type WishlistItem = {
+  id: string;
+  productId: string;
+  name: string;
+  slug: string;
+  price: number;
+  currency: string;
+  image?: string | null;
+  inStock: boolean;
+  addedAt: string;
+};
+
 // ── Loader ────────────────────────────────────────────────────────────
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -81,6 +95,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   //   if (!user) throw redirect("/login?redirectTo=/account");
   //   const orders = await vy.getOrderHistory(user.id);
   //   const addresses = await vy.getAddresses(user.id);
+  //   const wishlist = await vy.getWishlist(user.id);
   //
   // For now this route will always redirect to /login until that lands,
   // so the rest of the page can be built/reviewed against realistic data
@@ -92,6 +107,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const orders = await getOrderHistoryStub(user.id);
   const addresses = await getAddressesStub(user.id);
+  const wishlist = await getWishlistStub(user.id);
 
   // Same signed-cookie cart used by /cart — rendered here via the shared
   // <CartView /> component so the "Cart" tab shows live cart contents
@@ -107,10 +123,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     ...parseUA(request.headers.get("user-agent") ?? ""),
   });
 
-  return { user, orders, addresses, cart, cartTotal: cartTotal(cart) };
+  return { user, orders, addresses, wishlist, cart, cartTotal: cartTotal(cart), cartCount: cartCount(cart), };
 }
 
-// ── Action (profile edits, logout, address ops) ─────────────────────────
+// ── Action (profile edits, logout, address ops, wishlist ops) ──────────
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
@@ -133,6 +149,32 @@ export async function action({ request }: Route.ActionArgs) {
 
     // TODO(varyar-auth): persist via VarYar's user-update endpoint.
     return data({ ok: true });
+  }
+
+  if (intent === "remove_from_wishlist") {
+    const itemId = String(formData.get("itemId") ?? "");
+    if (!itemId) {
+      return data({ ok: false, error: "Missing item id." }, { status: 422 });
+    }
+
+    // TODO(varyar-auth): persist removal, e.g. await vy.removeFromWishlist(user.id, itemId);
+    return data({ ok: true, itemId });
+  }
+
+  if (intent === "move_to_cart") {
+    const itemId = String(formData.get("itemId") ?? "");
+    const productId = String(formData.get("productId") ?? "");
+    if (!itemId || !productId) {
+      return data({ ok: false, error: "Missing item info." }, { status: 422 });
+    }
+
+    // TODO(varyar-auth / cart): once a real addToCart(session, productId) helper
+    // exists in ~/lib/cart.server, call it here, persist the updated cart cookie
+    // in the response headers, and remove the item from the wishlist store.
+    //   const session = await getSession(request.headers.get("Cookie"));
+    //   addToCart(session, productId, 1);
+    //   await vy.removeFromWishlist(user.id, itemId);
+    return data({ ok: true, itemId });
   }
 
   return data({ ok: false, error: "Unknown intent" }, { status: 400 });
@@ -223,6 +265,44 @@ async function getAddressesStub(_userId: string): Promise<Address[]> {
   ];
 }
 
+async function getWishlistStub(_userId: string): Promise<WishlistItem[]> {
+  return [
+    {
+      id: "wl_1",
+      productId: "prod_2001",
+      name: "Handwoven Jamdani Saree",
+      slug: "handwoven-jamdani-saree",
+      price: 4599,
+      currency: "INR",
+      image: "https://placehold.co/160x160",
+      inStock: true,
+      addedAt: "2026-07-29T00:00:00.000Z",
+    },
+    {
+      id: "wl_2",
+      productId: "prod_2014",
+      name: "Terracotta Table Lamp",
+      slug: "terracotta-table-lamp",
+      price: 1299,
+      currency: "INR",
+      image: "https://placehold.co/160x160",
+      inStock: true,
+      addedAt: "2026-07-15T00:00:00.000Z",
+    },
+    {
+      id: "wl_3",
+      productId: "prod_1988",
+      name: "Kantha-Stitched Cushion Cover (Set of 2)",
+      slug: "kantha-cushion-cover-set",
+      price: 899,
+      currency: "INR",
+      image: "https://placehold.co/160x160",
+      inStock: false,
+      addedAt: "2026-06-02T00:00:00.000Z",
+    },
+  ];
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────
 
 function formatPrice(value: number, currency = "INR") {
@@ -250,13 +330,22 @@ const STATUS_LABEL: Record<OrderSummary["status"], string> = {
 
 // ── Page ──────────────────────────────────────────────────────────────
 
-type TabKey = "overview" | "orders" | "addresses" | "cart" | "settings";
+type TabKey = "overview" | "orders" | "addresses" | "cart" | "wishlist" | "settings";
 
 export default function AccountPage() {
-  const { user, orders, addresses, cart, cartTotal } = useLoaderData<typeof loader>();
+  const { user, orders, addresses, wishlist, cart, cartTotal, cartCount } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [editingProfile, setEditingProfile] = useState(false);
+
+  // Local, optimistic copy of the wishlist so remove/move-to-cart feel
+  // instant instead of waiting on a full loader revalidation.
+  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>(wishlist);
+  const [justMoved, setJustMoved] = useState<string | null>(null);
+
+  useEffect(() => {
+    setWishlistItems(wishlist);
+  }, [wishlist]);
 
   const isSubmitting = navigation.state === "submitting";
 
@@ -265,6 +354,7 @@ export default function AccountPage() {
     { key: "orders", label: "Orders", icon: <Package size={18} /> },
     { key: "addresses", label: "Addresses", icon: <MapPin size={18} /> },
     { key: "cart", label: "Cart", icon: <ShoppingBag size={18} /> },
+    { key: "wishlist", label: "Wishlist", icon: <Heart size={18} /> },
     { key: "settings", label: "Settings", icon: <Pencil size={18} /> },
   ];
 
@@ -296,6 +386,12 @@ export default function AccountPage() {
               >
                 {t.icon}
                 <span>{t.label}</span>
+                {t.key === "cart" && cartCount > 0 && (
+                  <span className="account-tab-count">{cartCount}</span>
+                )}
+                {t.key === "wishlist" && wishlistItems.length > 0 && (
+                  <span className="account-tab-count">{wishlistItems.length}</span>
+                )}
                 <ChevronRight size={16} className="account-tab-chevron" />
               </button>
             ))}
@@ -318,6 +414,13 @@ export default function AccountPage() {
                     <div>
                       <span className="overview-number">{addresses.length}</span>
                       <span className="overview-label">Saved Addresses</span>
+                    </div>
+                  </div>
+                  <div className="overview-card">
+                    <Heart size={20} />
+                    <div>
+                      <span className="overview-number">{wishlistItems.length}</span>
+                      <span className="overview-label">Wishlist Items</span>
                     </div>
                   </div>
                   <div className="overview-card">
@@ -408,6 +511,46 @@ export default function AccountPage() {
               </section>
             )}
 
+            {activeTab === "wishlist" && (
+              <section className="account-section">
+                <div className="section-subheader">
+                  <h2>Wishlist</h2>
+                  {wishlistItems.length > 0 && (
+                    <span className="wishlist-count-label">
+                      {wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
+
+                {wishlistItems.length === 0 ? (
+                  <EmptyState
+                    icon={<Heart size={32} />}
+                    title="Your wishlist is empty"
+                    body="Save items you love and they'll show up here."
+                    ctaLabel="Browse Products"
+                    ctaHref="/shop"
+                  />
+                ) : (
+                  <div className="wishlist-grid">
+                    {wishlistItems.map((item) => (
+                      <WishlistCard
+                        key={item.id}
+                        item={item}
+                        justMoved={justMoved === item.id}
+                        onRemoved={(id) =>
+                          setWishlistItems((prev) => prev.filter((w) => w.id !== id))
+                        }
+                        onMovedToCart={(id) => {
+                          setJustMoved(id);
+                          setWishlistItems((prev) => prev.filter((w) => w.id !== id));
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
             {activeTab === "settings" && (
               <section className="account-section">
                 <div className="section-subheader">
@@ -492,6 +635,82 @@ function OrderRow({ order, detailed = false }: { order: OrderSummary; detailed?:
       <span className="order-row-total">{formatPrice(order.total, order.currency)}</span>
       <ChevronRight size={16} className="order-row-chevron" />
     </Link>
+  );
+}
+
+function WishlistCard({
+  item,
+  justMoved,
+  onRemoved,
+  onMovedToCart,
+}: {
+  item: WishlistItem;
+  justMoved: boolean;
+  onRemoved: (id: string) => void;
+  onMovedToCart: (id: string) => void;
+}) {
+  const removeFetcher = useFetcher();
+  const moveFetcher = useFetcher();
+
+  const isRemoving = removeFetcher.state !== "idle";
+  const isMoving = moveFetcher.state !== "idle";
+
+  // Optimistically drop the card the moment either action is submitted,
+  // rather than waiting for the round trip to resolve.
+  useEffect(() => {
+    if (removeFetcher.state === "submitting") onRemoved(item.id);
+  }, [removeFetcher.state]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (moveFetcher.state === "submitting") onMovedToCart(item.id);
+  }, [moveFetcher.state]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className={`wishlist-card ${!item.inStock ? "out-of-stock" : ""}`}>
+      <Link to={`/product/${item.slug}`} className="wishlist-card-image">
+        {item.image ? <img src={item.image} alt={item.name} /> : <Package size={28} />}
+        {!item.inStock && <span className="wishlist-oos-badge">Out of stock</span>}
+      </Link>
+
+      <div className="wishlist-card-body">
+        <Link to={`/product/${item.slug}`} className="wishlist-card-name">
+          {item.name}
+        </Link>
+        <span className="wishlist-card-price">{formatPrice(item.price, item.currency)}</span>
+        <span className="wishlist-card-added">Added {formatDate(item.addedAt)}</span>
+      </div>
+
+      <div className="wishlist-card-actions">
+        <moveFetcher.Form method="post">
+          <input type="hidden" name="intent" value="move_to_cart" />
+          <input type="hidden" name="itemId" value={item.id} />
+          <input type="hidden" name="productId" value={item.productId} />
+          <button
+            type="submit"
+            className="wishlist-move-btn"
+            disabled={!item.inStock || isMoving || isRemoving}
+            title={item.inStock ? "Move to cart" : "Currently out of stock"}
+          >
+            <ShoppingBag size={14} />
+            {isMoving ? "Moving…" : "Move to Cart"}
+          </button>
+        </moveFetcher.Form>
+
+        <removeFetcher.Form method="post">
+          <input type="hidden" name="intent" value="remove_from_wishlist" />
+          <input type="hidden" name="itemId" value={item.id} />
+          <button
+            type="submit"
+            className="wishlist-remove-btn"
+            disabled={isRemoving || isMoving}
+            title="Remove from wishlist"
+            aria-label="Remove from wishlist"
+          >
+            <Trash2 size={14} />
+          </button>
+        </removeFetcher.Form>
+      </div>
+    </div>
   );
 }
 

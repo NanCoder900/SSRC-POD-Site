@@ -6,7 +6,6 @@ import Categories from "~/components/Categories";
 // import HowItWorks from "~/components/HowItWorks";
 import Footer from "~/components/Footer";
 import { VyEssentials } from "@varyar/vy-ecom-core";
-import { getSession, getCart, cartCount } from "~/lib/cart.server";
 import { sendTelemetry, parseUA, resolveSessionId, classifyReferrer } from "~/lib/telemetry.server";
 import { Link } from "react-router";
 import Vision from "~/components/Vision";
@@ -33,12 +32,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   await vy.ensureFreshCache();
   const products = vy.getLocalProducts();
   const categories = vy.getLocalCategories();
-  const session = getSession(request.headers.get("Cookie"));
 
   const featured = products.filter((p: any) => p.is_featured).slice(0, 6);
-
-  const cart = getCart(await session);
-  const count = cartCount(cart);
 
   const ua = request.headers.get("user-agent") ?? "";
   const ref = request.headers.get("referer");
@@ -51,17 +46,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     ...parseUA(ua),
   });
 
-  return { featured, categories, cartCount: count };
+  return { featured, categories };
 }
 
 export default function Home() {
-  const { featured, categories, cartCount: count } = useLoaderData<typeof loader>();
+  const { featured, categories } = useLoaderData<typeof loader>();
 
   return (
     <>
       <TopBorderStrip />
       <div style={{height: "0", overflow: "visible", position: "sticky", zIndex: "20", top: "1rem"}}>
-        <NavBar cartCount={count} page="home" />
+        <NavBar page="home" />
       </div>
       <Banner />
       <Vision />

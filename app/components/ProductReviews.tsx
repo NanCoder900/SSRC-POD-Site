@@ -20,14 +20,26 @@ type ReviewStats = {
 function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
     <span className="review-stars" aria-label={`${value.toFixed(1)} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          size={size}
-          strokeWidth={1.5}
-          fill={n <= Math.round(value) ? "currentColor" : "none"}
-        />
-      ))}
+      {[1, 2, 3, 4, 5].map((n) => {
+        // How "filled" this star is, from 0 (empty) to 1 (full).
+        // e.g. value=3.5 -> star 4 is half (0.5), star 5 is empty (0).
+        const fillAmount = Math.max(0, Math.min(1, value - (n - 1)));
+        const isHalf = fillAmount > 0 && fillAmount < 1;
+
+        return (
+          <span key={n} className="star-wrap" style={{ width: size, height: size }}>
+            <Star size={size} strokeWidth={1.5} className="star-base" />
+            {fillAmount > 0 && (
+              <span
+                className="star-fill-clip"
+                style={{ width: isHalf ? "50%" : "100%" }}
+              >
+                <Star size={size} strokeWidth={1.5} fill="currentColor" className="star-fill" />
+              </span>
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }

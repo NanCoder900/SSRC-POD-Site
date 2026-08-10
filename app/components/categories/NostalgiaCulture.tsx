@@ -1,7 +1,9 @@
 import "~/styling/categories/NostalgiaCulture.css";
+import { useScrollReveal } from "~/hooks/useScrollReveal";
 export default function NostalgiaCulture() {
+	const ref = useScrollReveal<HTMLElement>();
 	return (
-		<section className="category nostalgia-culture">
+		<section ref={ref} className="category nostalgia-culture">
 			<h1>স্মৃতি ও সংস্কৃতি</h1>
 			<h2>NOSTALGIA & CULTURE</h2>
 

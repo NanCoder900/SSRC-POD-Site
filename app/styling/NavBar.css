@@ -36,6 +36,7 @@
 
    will-change: transform, opacity;
    padding-inline: 2rem;
+   user-select: none;
 }
 
 .navbar.visible {
@@ -286,8 +287,10 @@
 }
 .cart-badge {
    position: absolute;
-   top: -6px;
-   right: -8px;
+   top: -4px;
+   right: -1px;
+   top: -1px;
+   right: 3px;
    background: var(--maroon);
    color: var(--cream);
    font-size: 0.65rem;

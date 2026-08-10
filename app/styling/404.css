@@ -1,0 +1,136 @@
+.not-found-page {
+   min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+
+   background: var(--maroon);
+   color: var(--cream);
+
+   &::selection {
+      color: var(--maroon);
+      background-color: var(--cream);
+   }
+}
+
+/* =========================
+   MAIN
+========================= */
+
+.not-found-main {
+   flex: 1;
+
+   display: flex;
+   align-items: center;
+   justify-content: center;
+
+   padding: 120px 6vw;
+}
+
+.not-found-inner {
+   width: 100%;
+   max-width: 1100px;
+
+   text-align: center;
+}
+
+/* =========================
+   404
+========================= */
+
+.not-found-code {
+   display: block;
+
+   margin-bottom: 25px;
+
+   font-family: Arial, Helvetica, sans-serif;
+   font-size: clamp(8rem, 20vw, 18rem);
+   font-weight: 700;
+   line-height: 0.75;
+   /* letter-spacing: -0.09em; */
+
+}
+
+/* =========================
+   DESCRIPTION
+========================= */
+
+.not-found-inner p {
+   margin: 28px auto 0;
+
+   max-width: 420px;
+
+   font-family: Inter, Arial, sans-serif;
+   font-size: 1rem;
+   line-height: 1.6;
+
+   color: rgba(245, 239, 228, 0.75);
+}
+
+/* =========================
+   HOME BUTTON
+========================= */
+
+.not-found-btn {
+   display: inline-flex;
+   align-items: center;
+   gap: 12px;
+
+   margin-top: 38px;
+   padding: 13px 20px;
+
+   background: var(--cream);
+   color: var(--maroon);
+
+   border: 1.5px solid var(--cream);
+
+   font-family: Inter, Arial, sans-serif;
+   font-size: 0.85rem;
+   font-weight: 700;
+
+   text-decoration: none;
+
+   transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+}
+
+.not-found-btn span {
+   font-size: 1.1rem;
+   line-height: 1;
+}
+
+.not-found-btn:hover {
+   background: transparent;
+   color: var(--cream);
+
+   transform: translateY(-2px);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+   .not-found-main {
+      padding: 90px 7vw;
+   }
+
+   .not-found-code {
+      font-size: clamp(7rem, 30vw, 12rem);
+      margin-bottom: 30px;
+   }
+
+   .not-found-inner h1 {
+      font-size: clamp(2.3rem, 10vw, 4rem);
+   }
+
+   .not-found-inner p {
+      font-size: 0.9rem;
+      margin-top: 22px;
+   }
+
+   .not-found-btn {
+      margin-top: 30px;
+   }
+}

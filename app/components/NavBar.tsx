@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Search, User, ShoppingBag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useFetcher } from "react-router";
+import { useRouteLoaderData } from "react-router";
 import "~/styling/NavBar.css";
 
 type Suggestion = {
@@ -28,13 +29,15 @@ const ICONS: Record<string, LucideIcon> = {
   account: User,
 };
 
-export default function NavBar({ cartCount = 0, page }: { cartCount?: number, page?: "home" | "shop" | "cart" | "account" }) {
+export default function NavBar({ page }: { page?: "home" | "shop" | "cart" | "account" | "NotFound" }) {
   // const visible = useNavScroll();
   const visible = true;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const fetcher = useFetcher<{ suggestions: Suggestion[] }>();
+  const rootData = useRouteLoaderData<{ cartCount: number }>("root");
+  const cartCount = rootData?.cartCount ?? 0;
 
   const suggestions: Suggestion[] = fetcher.data?.suggestions ?? [];
 
